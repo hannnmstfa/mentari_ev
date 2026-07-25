@@ -1,6 +1,6 @@
 <x-app-layout>
     <section class=" ">
-        <h1 class=" text-blue-700 font-black text-3xl mb-3 ">Stok Sparepart</h1>
+        <h1 class=" text-yellow-400 font-black text-3xl mb-3 ">Stok Sparepart</h1>
         <div class="flex justify-between">
 
 
@@ -81,7 +81,7 @@
                         <td class="px-6 py-4">
                             <div class="flex gap-2">
                                 <a href="{{ route('stok_sparepart.edit', $item->id) }}"
-                                    class="font-medium px-2 py-1 border border-blue-600 rounded-md text-blue-600 dark:text-blue-500 hover:underline">Edit</a>
+                                    class="font-medium px-2 py-1 border border-blue-600 rounded-md text-yellow-400 dark:text-blue-500 hover:underline">Edit</a>
                                 <form action="{{ route('stok_sparepart.destroy', $item->id) }}" method="post"
                                     onsubmit="return confirm('Apakah Anda yakin untuk menghapus?')">
                                     @csrf
@@ -129,7 +129,7 @@
                     @for ($i = 1; $i <= $sparepart->lastPage(); $i++)
                         <li>
                             <a href="{{ $sparepart->url($i) }}"
-                                class="{{ $sparepart->currentPage() === $i ? 'z-10 flex items-center justify-center px-3 h-8 leading-tight text-blue-600 border border-blue-300 bg-blue-50 hover:bg-blue-100 hover:text-blue-700 dark:border-gray-700 dark:bg-gray-700 dark:text-white' : 'flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white' }}">
+                                class="{{ $sparepart->currentPage() === $i ? 'z-10 flex items-center justify-center px-3 h-8 leading-tight text-yellow-400 border border-blue-300 bg-blue-50 hover:bg-blue-100 hover:text-yellow-400 dark:border-gray-700 dark:bg-gray-700 dark:text-white' : 'flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white' }}">
                                 {{ $i }}
                             </a>
                         </li>

@@ -8,7 +8,7 @@
   }
     </style>
     <section class=" ">
-        <h1 class="text-blue-700 font-black text-3xl mb-3">Pemasukan Service</h1>
+        <h1 class="text-yellow-400 font-black text-3xl mb-3">Pemasukan Service</h1>
         @if (Auth::user()->role == 'superadmin')
         <button popovertarget="my-popover" class="trigger-btn bg-red-600 text-gray-100 my-2  rounded-md p-2"><i
                 class="fa-solid fa-clock-rotate-left"></i>
@@ -23,7 +23,7 @@
                 @csrf
                 <input type="month" name="bulan" value="{{$bulan}}" class="rounded-md border border-1 border-blue-500"
                     required>
-                <button type="submit" class=" bg-blue-600 text-white p-1 px-3 text-center rounded-md">Filter</button>
+                <button type="submit" class=" bg-yellow-400 text-white p-1 px-3 text-center rounded-md">Filter</button>
                 <a href="{{ route('pemasukan_service.index') }}"
                     class="bg-green-600 text-white p-1 px-3 text-center rounded-md">Reset</a>
             </form>
@@ -118,7 +118,7 @@
                 </form>
             </div>
             <button data-modal-target="crud-modal" data-modal-toggle="crud-modal"
-                class="block h-max  text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-3 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+                class="block h-max  text-white bg-yellow-400 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-3 text-center dark:bg-yellow-400 dark:hover:bg-yellow-400 dark:focus:ring-blue-800"
                 type="button">
                 Filter Date
             </button>
@@ -163,7 +163,7 @@
                             </div>
                         </div>
                         <button type="submit"
-                            class="text-white inline-flex items-center bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                            class="text-white inline-flex items-center bg-yellow-400 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-yellow-400 dark:hover:bg-yellow-400 dark:focus:ring-blue-800">
                             Filter
                         </button>
                     </form>
@@ -243,7 +243,7 @@
                         <td class="px-2 py-4 text-center">
                             <div class="flex justify-center gap-2">
                                 <a href="{{ route('nota.cetak.service', $data->customer_service->no_service) }}"
-                                    class="font-medium px-2 py-1 border border-blue-600 rounded-md text-blue-600 dark:text-blue-500 hover:underline">
+                                    class="font-medium px-2 py-1 border border-blue-600 rounded-md text-yellow-400 dark:text-blue-500 hover:underline">
                                     Cetak
                                 </a>
                                 @if (Auth::user()->role == 'superadmin')
@@ -293,7 +293,7 @@
                     @for ($i = 1; $i <= $pemasukan->lastPage(); $i++)
                         <li>
                             <a href="{{ $pemasukan->url($i) }}"
-                                class="{{ $pemasukan->currentPage() === $i ? 'z-10 flex items-center justify-center px-3 h-8 leading-tight text-blue-600 border border-blue-300 bg-blue-50 hover:bg-blue-100 hover:text-blue-700 dark:border-gray-700 dark:bg-gray-700 dark:text-white' : 'flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white' }}">
+                                class="{{ $pemasukan->currentPage() === $i ? 'z-10 flex items-center justify-center px-3 h-8 leading-tight text-yellow-400 border border-blue-300 bg-blue-50 hover:bg-blue-100 hover:text-yellow-400 dark:border-gray-700 dark:bg-gray-700 dark:text-white' : 'flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white' }}">
                                 {{ $i }}
                             </a>
                         </li>

@@ -14,9 +14,9 @@ class barang_masuk extends Model
         'harga_beli',
         'total_bayar',
     ];
+    public $timestamps = true;
     public function product()
     {
         return $this->belongsTo(product::class);
     }
-    public $timestamps = true;
 }

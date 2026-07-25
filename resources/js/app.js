@@ -3,10 +3,10 @@ import "flowbite";
 import "preline";
 import { DataTable } from "simple-datatables";
 import $ from "jquery";
-import Alpine from "alpinejs";
+import { Livewire } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import "./apexcharts";
 
-window.Alpine = Alpine;
+window.Livewire = Livewire;
 window.simpleDatatables = {DataTable};
-Alpine.start();
+Livewire.start();
 window.$ = window.jQuery = $;

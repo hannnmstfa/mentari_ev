@@ -61,7 +61,7 @@
                                 <td class="px-6 py-4">{{ $product->harga_jual }}</td>
                                 <td class="px-6 py-4">
                                     <button type="button" data-modal-toggle="crud-modal"
-                                        class="px-4 py-2 bg-blue-600 rounded-md hover:bg-blue-700 text-white"
+                                        class="px-4 py-2 bg-yellow-400 rounded-md hover:bg-yellow-400 text-white"
                                         onclick="selectProduct('{{ $product->kode_barang }}', '{{ $product->nama }}', '{{ $product->warna }}', '{{ $product->stok }}', '{{ $product->harga_jual }}')">
                                         Pilih
                                     </button>
@@ -78,15 +78,15 @@
 
     <section class="h-max p-6 bg-white dark:bg-gray-900 rounded-lg shadow-md">
         <div class="flex justify-between items-center mb-6">
-            <h1 class="text-blue-700 font-black text-3xl">Tambahkan Transaksi Sepeda</h1>
+            <h1 class="text-yellow-400 font-black text-3xl">Tambahkan Transaksi Sepeda</h1>
             <a href="{{route('transaksi_jual.index')}}"
-                class="text-gray-100 bg-blue-700 rounded-md font-semibold px-4 py-2 hover:bg-blue-800">
+                class="text-gray-100 bg-yellow-400 rounded-md font-semibold px-4 py-2 hover:bg-blue-800">
                 Back
             </a>
         </div>
         <hr class="border-blue-300 mb-6">
         <button data-modal-target="crud-modal" data-modal-toggle="crud-modal"
-            class="block text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800 mb-6">
+            class="block text-white bg-yellow-400 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-yellow-400 dark:hover:bg-yellow-400 dark:focus:ring-blue-800 mb-6">
             List Barang
         </button>
         <section class="container my-4 flex flex-col gap-6 ">
@@ -169,7 +169,7 @@
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-md font-medium rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
                 </div>
                   <button type="submit"
-                    class="mt-6 px-6 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 flex items-center justify-center gap-2">
+                    class="mt-6 px-6 py-2 bg-yellow-400 text-white rounded-lg hover:bg-blue-800 flex items-center justify-center gap-2">
                     <span class="submit-text">Simpan</span>
                     <i class="fa-solid fa-spinner fa-spin hidden"></i>
                 </button>
@@ -227,7 +227,7 @@ function populateTable(data, tbody) {
                 <td class="px-6 py-4">${item.stok}</td>
                 <td class="px-6 py-4">${item.harga_jual}</td>
                 <td class="px-6 py-4">
-                    <button type="button" class="px-4 py-2 bg-blue-600 rounded-md hover:bg-blue-700 text-white"
+                    <button type="button" class="px-4 py-2 bg-yellow-400 rounded-md hover:bg-yellow-400 text-white"
                         onclick="selectProduct('${item.kode_barang}', '${item.nama}', '${item.warna}', '${item.stok}', '${item.harga_jual}')">
                         Pilih
                     </button>

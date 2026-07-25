@@ -1,7 +1,7 @@
 <x-app-layout>
     <section class="p-6">
         <div class="flex justify-between mb-4 items-center">
-            <h1 class="text-blue-700 font-black text-3xl">Laporan Penjualan Laba</h1>
+            <h1 class="text-yellow-400 font-black text-3xl">Laporan Penjualan Laba</h1>
         </div>
 
         <!-- Date Filter Form -->
@@ -21,7 +21,7 @@
                             value="{{ $end_date }}">
                     </div>
                     <div class="flex items-end">
-                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg">Filter</button>
+                        <button type="submit" class="px-4 py-2 bg-yellow-400 text-white rounded-lg">Filter</button>
                     </div>
                 </div>
             </form>

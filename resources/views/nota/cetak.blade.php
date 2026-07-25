@@ -4,7 +4,7 @@
         <p class="mb-4">Transaksi Anda telah berhasil disimpan.</p>
 
         <!-- Tombol Cetak Nota -->
-        <a href="{{ $notaUrl }}" target="_blank" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+        <a href="{{ $notaUrl }}" target="_blank" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-yellow-400">
             Cetak Nota
         </a>
     </div>

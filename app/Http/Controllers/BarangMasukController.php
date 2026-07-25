@@ -12,53 +12,7 @@ class BarangMasukController extends Controller
 {
        public function index(Request $request)
     {
-        // Ambil query pencarian dari request
-        $search = $request->input('search');
-        $startDate = $request->input('start_date');
-        $endDate = $request->input('end_date');
-
-        // Query data dengan filter pencarian
-        $query = barang_masuk::with('product');
-
-        if ($search) {
-            // Pecah kata kunci pencarian menjadi array
-            $keywords = explode(' ', $search);
-
-            $query->whereHas('product', function ($q) use ($keywords) {
-                foreach ($keywords as $keyword) {
-                    $q->where(function ($q) use ($keyword) {
-                        $q->where('kode_barang', 'like', '%' . $keyword . '%')
-                            ->orWhere('nama', 'like', '%' . $keyword . '%')
-                            ->orWhere('warna', 'like', '%' . $keyword . '%');
-                    });
-                }
-            });
-        }
-
-        // Filter berdasarkan rentang tanggal jika ada
-        if ($startDate && $endDate) {
-            $query->whereBetween(DB::raw('DATE(updated_at)'), [$startDate, $endDate]);
-        } else {
-            if ($startDate) {
-                $query->whereDate('updated_at', '>=', $startDate);
-            }
-            if ($endDate) {
-                $query->whereDate('updated_at', '<=', $endDate);
-            }
-        }
-
-        // Hitung total
-        $totalJumlah = $query->sum('jumlah');
-        $totalBayar = $query->sum('total_bayar');
-
-        // Paginate hasil query
-        $barang_masuk = $query->paginate(15)->appends([
-            'search' => $search,
-            'start_date' => $startDate,
-            'end_date' => $endDate
-        ]);
-
-        return view("barang_masuk.index", compact("barang_masuk", "search", "totalJumlah", "totalBayar", "startDate", "endDate"));
+        return view("barang_masuk.index");
     }
     public function create()
     {
@@ -188,12 +142,10 @@ class BarangMasukController extends Controller
     // Update barang_masuk data
     $totalbyr = $request->jumlah * $request->harga_beli;
     $barang_masuk->update([
-        'nama' => $request->nama,
-        'warna' => $request->warna,
-        'gambar' => $gambar,
         'jumlah' => $request->jumlah,
         'harga_beli' => $request->harga_beli,
         'total_bayar' => $totalbyr,
+        'updated_at' => now(),
     ]);
 
     Alert::success('Sukses', 'Berhasil Mengubah Data barang');

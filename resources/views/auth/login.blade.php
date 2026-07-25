@@ -4,14 +4,17 @@
     <div
         class="w-full bg-white m-auto shadow rounded-lg dark:border md:mt-0 sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700">
         <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
-            <h1
-                class="text-xl font-bold text-center leading-tight tracking-tight text-black md:text-2xl dark:text-white">
-                LOGIN
-                <span class="text-blue-700">
-                    ADMINKU
+            <div class="flex flex-col justify0center items-center">
+                <h1 class="text-center font-bold text-xl">LOGIN</h1>
+                <h1
+                class="text-xl font-bold text-center leading-tight tracking-tight text-yellow-400 md:text-2xl dark:text-white">
+                MENTARI
+                <span class="text-green-700">
+                    EV
                 </span>
-
+                
             </h1>
+        </div>
             <form class="space-y-4 md:space-y-6" action="{{ route('login') }}" method="POST">
                 @csrf
                 <div>
@@ -55,13 +58,8 @@
                     </div>
                 </div>
                 <button type="submit"
-                    class="w-full text-white bg-blue-600 hover:bg-primary-700 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">Sign
+                    class="w-full text-white bg-gradient-to-r from-yellow-400 to-green-700 hover:bg-primary-700 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">Sign
                     in</button>
-                <!--<p class="text-sm font-light text-gray-500 dark:text-gray-400">-->
-                <!--    Buat akun? <a href="{{route('register')}}"-->
-                <!--        class="font-medium text-primary-600  dark:text-primary-500 underline">Sign-->
-                <!--        up</a>-->
-                <!--</p>-->
             </form>
         </div>
     </div>

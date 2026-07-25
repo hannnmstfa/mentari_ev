@@ -1,8 +1,8 @@
-<footer class=" bg-zinc-700   mt-12 z-30  w-full   ">
-    <div class="w-full   text-right p-4 ">
-        <span class="text-sm text-gray-200   dark:text-gray-400">© 2023 <a href="https://flowbite.com/"
-                class="hover:underline">Adminku™</a>. All Rights Reserved.
-        </span>
-
+<footer class=" bg-gradient-to-r from-blue-500 to-green-600   mt-12 z-30  w-full   ">
+    <div class="w-full px-4 py-2 flex justify-between items-center">
+        <p class="text-xs text-white">Respon Time: <span class="italic">{{ $responTime }}ms</span></p>
+        <p class="text-sm text-yellow-400 font-bold  dark:text-gray-400">© {{ date('Y') }} <a href="https://hanstd.com/" target="_blank"
+                class="underline">MENTARI EV</a>. Hak cipta dilindungi.
+        </p>
     </div>
 </footer>

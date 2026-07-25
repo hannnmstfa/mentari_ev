@@ -1,10 +1,10 @@
 <x-app-layout>
     <section class="p-6">
         <div class="flex justify-between mb-4 items-center">
-            <h1 class="text-blue-700 font-black text-3xl">Transaksi Penjualan</h1>
+            <h1 class="text-yellow-400 font-black text-3xl">Transaksi Penjualan</h1>
             <div class="mb-1">
                 <a href="{{ route('transaksi_jual.create') }}"
-                    class="text-gray-100 bg-blue-700 rounded-md  font-semibold text-nowrap text-decoration-none px-2 h-max py-1">+
+                    class="text-gray-100 bg-yellow-400 rounded-md  font-semibold text-nowrap text-decoration-none px-2 h-max py-1">+
                     Create</a>
             </div>
         </div>
@@ -121,7 +121,7 @@
                     @for ($i = 1; $i <= $transaksi_jual->lastPage(); $i++)
                         <li>
                             <a href="{{ $transaksi_jual->url($i) }}"
-                                class="{{ $transaksi_jual->currentPage() === $i ? 'z-10 flex items-center justify-center px-3 h-8 leading-tight text-blue-600 border border-blue-300 bg-blue-50 hover:bg-blue-100 hover:text-blue-700 dark:border-gray-700 dark:bg-gray-700 dark:text-white' : 'flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white' }}">
+                                class="{{ $transaksi_jual->currentPage() === $i ? 'z-10 flex items-center justify-center px-3 h-8 leading-tight text-yellow-400 border border-blue-300 bg-blue-50 hover:bg-blue-100 hover:text-yellow-400 dark:border-gray-700 dark:bg-gray-700 dark:text-white' : 'flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white' }}">
                                 {{ $i }}
                             </a>
                         </li>

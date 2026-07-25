@@ -7,9 +7,9 @@
             @method('PUT')
             <div class="flex justify-between  items-center">
 
-                <h1 class=" text-blue-700 font-black text-3xl my-5 ">Edit Product</h1>
+                <h1 class=" text-yellow-400 font-black text-3xl my-5 ">Edit Product</h1>
                 <a href="{{route('barang_masuk_sparepart.index')}}"
-                    class=" text-gray-100 bg-blue-700  rounded-md font-semibold text-decoration-none px-2 h-max py-1">
+                    class=" text-gray-100 bg-yellow-400  rounded-md font-semibold text-decoration-none px-2 h-max py-1">
                     Back</a>
             </div>
             <hr class="border-blue-300">
@@ -78,7 +78,7 @@
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-md font-medium rounded-lg focus:ring-gray-400 focus:border-gray-300 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white "
                         disabled readonly />
                 </div>
-                <button type="submit" class=" btn bg-blue-700 py-2 rounded-lg text-zinc-200 hover:bg-blue-500 ">EDIT</button>
+                <button type="submit" class=" btn bg-yellow-400 py-2 rounded-lg text-zinc-200 hover:bg-blue-500 ">EDIT</button>
 
             </section>
         </form>

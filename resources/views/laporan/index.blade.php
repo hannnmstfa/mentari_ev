@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="">
-        <h1 class="text-blue-700 font-black text-3xl mb-3">Laporan Keuangan Kotor</h1>
+        <h1 class="text-yellow-400 font-black text-3xl mb-3">Laporan Keuangan Kotor</h1>
 
         <!-- Date Filter Form -->
         <div class="flex justify-between flex-wrap">
@@ -25,7 +25,7 @@
                     </div>
                     <div class="flex items-end">
                         <button type="submit"
-                            class="btn btn-primary px-4 py-2 bg-blue-600 text-white rounded-lg">Terapkan
+                            class="btn btn-primary px-4 py-2 bg-yellow-400 text-white rounded-lg">Terapkan
                             Filter</button>
                     </div>
                 </div>

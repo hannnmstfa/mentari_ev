@@ -3,9 +3,9 @@
 
     <section class="h-max p-6 bg-white dark:bg-gray-900 rounded-lg shadow-md">
         <div class="flex justify-between items-center mb-6">
-            <h1 class="text-blue-700 font-black text-3xl">Tambahkan user</h1>
+            <h1 class="text-yellow-400 font-black text-3xl">Tambahkan user</h1>
             <a href="{{route('user.index')}}"
-                class="text-gray-100 bg-blue-700 rounded-md font-semibold px-4 py-2 hover:bg-blue-800">
+                class="text-gray-100 bg-yellow-400 rounded-md font-semibold px-4 py-2 hover:bg-blue-800">
                 Back
             </a>
         </div>
@@ -60,7 +60,7 @@
                         </select>
                     </div>
                    <button type="submit"
-                    class="mt-6 px-6 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 flex items-center justify-center gap-2">
+                    class="mt-6 px-6 py-2 bg-yellow-400 text-white rounded-lg hover:bg-blue-800 flex items-center justify-center gap-2">
                     <span class="submit-text">Simpan</span>
                     <i class="fa-solid fa-spinner fa-spin hidden"></i>
                 </button>

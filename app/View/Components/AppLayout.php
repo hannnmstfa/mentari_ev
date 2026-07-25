@@ -12,7 +12,8 @@ class AppLayout extends Component
      */
     public function render(): View
     {
-        return view('layouts.app');
+        $responTime = round((microtime(true) - LARAVEL_START) * 1000 , 2);
+        return view('layouts.app', compact('responTime'));
         
     }
 }

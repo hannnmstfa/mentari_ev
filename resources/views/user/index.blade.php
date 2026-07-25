@@ -1,7 +1,7 @@
 <x-app-layout>
     <section class=" ">
         <div class="flex justify-between mb-5">
-            <h1 class=" text-blue-700 font-black text-3xl  ">Kelola User </h1>
+            <h1 class=" text-yellow-400 font-black text-3xl  ">Kelola User </h1>
 
             <!-- Search Form -->
             <!-- <div class="pb-4 dark:bg-gray-900">
@@ -23,7 +23,7 @@
                 </form>
             </div> -->
             <a href="{{ route('user.create') }}"
-                class="text-gray-100 bg-blue-700 rounded-md  font-semibold text-decoration-none px-2 h-max py-1">+
+                class="text-gray-100 bg-yellow-400 rounded-md  font-semibold text-decoration-none px-2 h-max py-1">+
                 Create</a>
         </div>
 
@@ -58,7 +58,7 @@
                         <td class="px-2 py-4 ">
                             <div class="flex gap-2 mx-auto justify-center">
                                 <a href="{{ route('user.edit', $user->id) }}"
-                                    class="font-medium px-2 py-1 border border-blue-600 rounded-md text-blue-600 dark:text-blue-500 hover:underline">Edit</a>
+                                    class="font-medium px-2 py-1 border border-blue-600 rounded-md text-yellow-400 dark:text-blue-500 hover:underline">Edit</a>
                                 <form action="{{ route('user.destroy', $user->id) }}" method="post">
                                     @csrf
                                     @method('DELETE')

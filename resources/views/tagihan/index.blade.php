@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="container">
-        <h1 class="text-blue-700 font-black text-3xl mb-3">Tagihan</h1>
+        <h1 class="text-yellow-400 font-black text-3xl mb-3">Tagihan</h1>
 
         <div class="flex justify-between">
             <div class="pb-4 dark:bg-gray-900">
@@ -22,7 +22,7 @@
                 </div>
             </div>
             <button data-modal-target="crud-modal" data-modal-toggle="crud-modal"
-                class="block text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium h-max rounded-lg text-sm px-3 py-2 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+                class="block text-white bg-yellow-400 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium h-max rounded-lg text-sm px-3 py-2 text-center dark:bg-yellow-400 dark:hover:bg-yellow-400 dark:focus:ring-blue-800"
                 type="button">
                 Filter Date
             </button>
@@ -69,7 +69,7 @@
                                 </div>
                             </div>
                             <button type="submit"
-                                class="text-white inline-flex items-center bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                                class="text-white inline-flex items-center bg-yellow-400 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-yellow-400 dark:hover:bg-yellow-400 dark:focus:ring-blue-800">
                                 Filter
                             </button>
                         </form>
@@ -147,7 +147,7 @@
                             <div class="flex gap-2 mx-auto justify-center">
                                 @if($item->status != 'lunas')
                                 <button onclick="updateStatus('{{ $item->id }}')"
-                                    class="font-medium px-2 py-1 border text-nowrap border-blue-600 rounded-md text-blue-600 dark:text-blue-500 hover:underline">
+                                    class="font-medium px-2 py-1 border text-nowrap border-blue-600 rounded-md text-yellow-400 dark:text-blue-500 hover:underline">
                                     Update Lunas
                                 </button>
                                 @endif
@@ -197,7 +197,7 @@
                     @for ($i = 1; $i <= $tagihan->lastPage(); $i++)
                         <li>
                             <a href="{{ $tagihan->url($i) }}"
-                                class="{{ $tagihan->currentPage() === $i ? 'z-10 flex items-center justify-center px-3 h-8 leading-tight text-blue-600 border border-blue-300 bg-blue-50 hover:bg-blue-100 hover:text-blue-700 dark:border-gray-700 dark:bg-gray-700 dark:text-white' : 'flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white' }}">
+                                class="{{ $tagihan->currentPage() === $i ? 'z-10 flex items-center justify-center px-3 h-8 leading-tight text-yellow-400 border border-blue-300 bg-blue-50 hover:bg-blue-100 hover:text-yellow-400 dark:border-gray-700 dark:bg-gray-700 dark:text-white' : 'flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white' }}">
                                 {{ $i }}
                             </a>
                         </li>

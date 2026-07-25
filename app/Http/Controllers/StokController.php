@@ -7,47 +7,18 @@ use App\Models\product;
 
 use Illuminate\Http\Request;
 use RealRashid\SweetAlert\Facades\Alert;
-use Illuminate\Support\Facades\DB;
 
 class StokController extends Controller
 {
-      public function index(Request $request)
+      public function index()
     {
-        // Ambil query pencarian dari request
-        $search = $request->input('search');
-
-        // Query data dengan filter pencarian
-        $query = product::query();
-
-        if ($search) {
-            // Pecah kata kunci pencarian menjadi array
-            $keywords = explode(' ', $search);
-
-            // Loop untuk setiap kata kunci
-            $query->where(function ($q) use ($keywords) {
-                foreach ($keywords as $keyword) {
-                    $q->where(function ($q) use ($keyword) {
-                        $q->where('kode_barang', 'like', '%' . $keyword . '%')
-                            ->orWhere('nama', 'like', '%' . $keyword . '%')
-                            ->orWhere('warna', 'like', '%' . $keyword . '%');
-                    });
-                }
-            });
-        }
-
-
-        // Hitung total stok berdasarkan query yang sudah difilter
-        $totalStok = $query->sum('stok');
-             // Hitung total nilai stok (stok x harga_beli)
-       $totalNilai = $query->sum(DB::raw('stok * harga_beli'));
-        // Paginate hasil query (15 item per halaman)
-        $stok = $query->paginate(15)->appends(['search' => $search]);
+        $stok = product::orderBy('kode_barang', 'asc')->get();
 
         // Kirim data ke view
-        return view("stok.index", compact("stok", "search", "totalStok", "totalNilai"));
+        return view("stok.index", compact("stok"));
     }
 
-    public function edit($id)
+    public function edit(string $id)
     {
 
         $product = product::find($id);

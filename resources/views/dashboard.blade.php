@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="container mx-auto p-4">
-        <h1 class="text-2xl font-bold mb-4 text-blue-600">Dashboard</h1>
+        <h1 class="text-2xl font-bold mb-4 text-yellow-400">Dashboard</h1>
 
         <!-- Total Summary -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
@@ -11,7 +11,7 @@
                 </div>
                 <div class="w-11 h-11 bg-blue-400 bg-opacity-35 rounded-full">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                        stroke="currentColor" class="m-2 text-blue-600">
+                        stroke="currentColor" class="m-2 text-yellow-400">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M2.25 13.5h3.86a2.25 2.25 0 0 1 2.012 1.244l.256.512a2.25 2.25 0 0 0 2.013 1.244h3.218a2.25 2.25 0 0 0 2.013-1.244l.256-.512a2.25 2.25 0 0 1 2.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H6.911a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661Z" />
                     </svg>
@@ -64,7 +64,7 @@
 
         <!-- Filter Tanggal -->
         <div class="container mx-auto ">
-            <h1 class=" font-bold text-2xl text-blue-600 mb-4">Jumlah Transaksi </h1>
+            <h1 class=" font-bold text-2xl text-yellow-400 mb-4">Jumlah Transaksi </h1>
             <form method="GET" class="mb-6  flex flex-wrap gap-3 items-end">
                 <div class="w-full sm:w-max">
                     <label class="block text-sm font-medium mb-1">Mulai</label>
@@ -76,7 +76,7 @@
                     <input type="date" name="end_date" value="{{ $filterEnd }}"
                         class="py-2.5 sm:py-3 px-4 block w-full sm:w-max border-gray-200 rounded-lg sm:text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600 ">
                 </div>
-                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
                     Filter
                 </button>
             </form>

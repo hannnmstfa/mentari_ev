@@ -5,9 +5,9 @@
             @csrf
             <div class="flex justify-between  items-center">
 
-                <h1 class=" text-blue-700 font-black text-3xl my-5 ">Tambahkan Sparepart</h1>
+                <h1 class=" text-yellow-400 font-black text-3xl my-5 ">Tambahkan Sparepart</h1>
                 <a href="{{route('barang_masuk_sparepart.index')}}"
-                    class=" text-gray-100 bg-blue-700  rounded-md font-semibold text-decoration-none px-2 h-max py-1">
+                    class=" text-gray-100 bg-yellow-400  rounded-md font-semibold text-decoration-none px-2 h-max py-1">
                     Back</a>
             </div>
             <hr class="border-blue-300">
@@ -73,7 +73,7 @@
                         readonly />
                 </div>
                  <button type="submit"
-                    class="mt-6 px-6 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 flex items-center justify-center gap-2">
+                    class="mt-6 px-6 py-2 bg-yellow-400 text-white rounded-lg hover:bg-blue-800 flex items-center justify-center gap-2">
                     <span class="submit-text">Simpan</span>
                     <i class="fa-solid fa-spinner fa-spin hidden"></i>
                 </button>

@@ -6,9 +6,9 @@
             @method('PUT')
             <div class="flex justify-between  items-center">
 
-                <h1 class=" text-blue-700 font-black text-3xl my-5 ">Edit user</h1>
+                <h1 class=" text-yellow-400 font-black text-3xl my-5 ">Edit user</h1>
                 <a href="{{route('user.index')}}"
-                    class=" text-gray-100 bg-blue-700  rounded-md font-semibold text-decoration-none px-2 h-max py-1">
+                    class=" text-gray-100 bg-yellow-400  rounded-md font-semibold text-decoration-none px-2 h-max py-1">
                     Back</a>
             </div>
             <hr class="border-blue-300">
@@ -58,7 +58,7 @@
                     </select>
                 </div>
                 <button type="submit"
-                    class=" btn rounded-md py-2 bg-blue-700 text-zinc-200 hover:bg-blue-500 ">EDIT</button>
+                    class=" btn rounded-md py-2 bg-gradient-to-r from-yellow-400 to-green-600 font-bold text-gray-100 hover:opacity-80">EDIT</button>
             </section>
         </form>
     </section>

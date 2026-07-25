@@ -90,8 +90,8 @@ Route::middleware('auth')->group(function () {
             return $next($request);
         }
     ], function () {
-        Route::resource('/stok', StokController::class);
-        Route::resource('/barang_masuk', BarangMasukController::class);
+        Route::resource('/stok', StokController::class)->names('stok');
+        Route::resource('/barang-masuk', BarangMasukController::class)->names('barang_masuk');
 
         Route::resource('/laporan', LaporanController::class);
 
