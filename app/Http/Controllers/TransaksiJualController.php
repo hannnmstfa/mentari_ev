@@ -7,79 +7,33 @@ use App\Models\pembeli;
 use App\Models\product;
 use App\Models\tagihan;
 use App\Models\transaksi_jual;
+use App\Models\TransaksiJualItem;
 use Illuminate\Http\Request;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class TransaksiJualController extends Controller
 {
     // Display a listing of the resource
-    public function index(Request $request)
+    public function index()
     {
-        // Ambil query pencarian dari request
-        $search = $request->input('search');
+        return to_route('transaksi_jual.create');
 
-        // Query data dengan filter pencarian
-        $query = transaksi_jual::with('product');
-        if ($search) {
-            $query->whereHas('product', function ($q) use ($search) {
-                $q->where('nama', 'like', '%' . $search . '%')
-                    ->orWhere('warna', 'like', '%' . $search . '%');
-            });
-        }
+        // $transaksi_jual = transaksi_jual::orderByDesc('created_at')->get();
 
-        // Paginate hasil query (5 item per halaman)
-        $transaksi_jual = $query->paginate(15)->appends(['search' => $search]);
-
-        // Kirim data ke view
-        return view("transaksi_jual.index", compact("transaksi_jual", "search"));
+        // // Kirim data ke view
+        // return view("transaksi_jual.index", compact("transaksi_jual"));
     }
 
     // Show the form for creating a new resource
     public function create()
     {
-        $products = Product::all();
+        $products = Product::orderBy('kode_barang', 'asc')->get();
 
 
         return view('transaksi_jual.create', compact('products'));
     }
 
 
-
-
-    public function search_modal(Request $request)
-    {
-        $query = $request->get('query');
-
-        if (empty($query)) {
-            // Kirimkan data default jika query kosong
-            $products = Product::take(10)->get();
-
-            return response()->json($products->map(function ($product) {
-                return [
-                    'kode_barang' => $product->kode_barang,
-                    'nama' => $product->nama,
-                    'warna' => $product->warna,
-                    'stok' => $product->stok,
-                    'harga_jual' => $product->harga_jual,
-                ];
-            }));
-        }
-
-        // Lakukan pencarian jika query tidak kosong
-        $products = Product::where('nama', 'LIKE', '%' . $query . '%')
-            ->orWhere('warna', 'LIKE', '%' . $query . '%')
-            ->get();
-
-        return response()->json($products->map(function ($product) {
-            return [
-                'kode_barang' => $product->kode_barang,
-                'nama' => $product->nama,
-                'warna' => $product->warna,
-                'stok' => $product->stok,
-                'harga_jual' => $product->harga_jual,
-            ];
-        }));
-    }
 
     // Store a newly created resource in storage
     public function store(Request $request)
@@ -101,6 +55,11 @@ class TransaksiJualController extends Controller
             "metode_pembayaran" => "required|string|in:tunai,kredit", // Pastikan metode pembayaran valid
             "status" => "required|string|in:lunas,belum_lunas", // Pastikan status valid
             "total_dibayar" => "required|numeric|min:0", // Validasi total dibayar
+        ], [
+            'noHP.*' => 'No HP tidak sesuai',
+            'kode_barang.*' => 'Silahkan pilih produk terlebih dahulu',
+            'harga_jual.*' => 'Harga jual tidak ditemukan',
+            'jumlah.*' => 'Jumlah tidak ditemukan',
         ]);
 
         // Cek apakah total_dibayar sesuai dengan status
@@ -109,7 +68,7 @@ class TransaksiJualController extends Controller
             $product = Product::where('kode_barang', $kode_barang)->first();
             if (!$product) {
                 Alert::error('Gagal', "Barang dengan kode $kode_barang tidak ditemukan.");
-                return redirect()->route('transaksi_jual.create');
+                return back()->withInput();
             }
 
             // Validasi diskon tidak melebihi harga jual
@@ -118,7 +77,7 @@ class TransaksiJualController extends Controller
 
             if ($diskon > $max_diskon) {
                 Alert::error('Gagal', "Diskon untuk barang $kode_barang tidak boleh melebihi " . number_format($max_diskon, 2));
-                return redirect()->route('transaksi_jual.create');
+                return back()->withInput();
             }
             // Hitung subtotal setelah diskon
             $subtotal = (($request->harga_jual[$index] * $request->jumlah[$index]) - ($request->diskon[$index] ?? 0));
@@ -131,15 +90,15 @@ class TransaksiJualController extends Controller
         if ($request->status === 'lunas') {
             if (abs($total_dibayar - $total_harga) > 0.01) { // Toleransi 0.01 untuk floating point
                 Alert::error('Gagal', 'Total dibayar harus sama dengan total harga untuk status Lunas.');
-                return redirect()->back();
+                return back()->withInput();
             }
         } else {
             if ($request->total_dibayar >= $total_harga) {
                 Alert::error('Gagal', 'Total dibayar tidak boleh melebihi total harga untuk status Belum Lunas.');
-                return redirect()->back();
+                return back()->withInput();
             }
         }
-   // Cegah duplikasi transaksi yang sama berdasarkan nama_pembeli, noHP, tanggal_kirim dan total_dibayar
+        // Cegah duplikasi transaksi yang sama berdasarkan nama_pembeli, noHP, tanggal_kirim dan total_dibayar
         $cek_pembeli = Pembeli::where('nama_pembeli', $request->nama_pembeli)
             ->where('noHP', $request->noHP)
             ->whereDate('tanggal_kirim', $request->tanggal_kirim)
@@ -159,15 +118,16 @@ class TransaksiJualController extends Controller
             }
         }
         // Pembuatan No Pembelian
-        $data_terakhir = Pembeli::orderBy('no_pembelian', 'desc')->first();
+        $data_terakhir = Pembeli::withTrashed()->orderBy('no_pembelian', 'desc')->first();
         if ($data_terakhir) {
             $data_terakhir = (int) $data_terakhir->no_pembelian;
-        }else{
+        } else {
             $data_terakhir = 0;
         }
         $no_baru = $data_terakhir + 1;
-        $no_baru = str_pad($no_baru, 4,'0', STR_PAD_LEFT);
+        $no_baru = str_pad($no_baru, 4, '0', STR_PAD_LEFT);
 
+        $total_harga = 0;
         // Simpan data pembeli
         $pembeli = Pembeli::create([
             'no_pembelian' => $no_baru,
@@ -178,6 +138,13 @@ class TransaksiJualController extends Controller
             'tanggal_kirim' => $request->tanggal_kirim,
         ]);
 
+        $transaksi_jual = transaksi_jual::create([
+            'product_id' => $product->id,
+            'pembeli_id' => $pembeli->id,
+            'metode_pembayaran' => $request->metode_pembayaran,
+            'status' => $request->status,
+        ]);
+
         // Looping setiap barang yang dibeli
         foreach ($request->kode_barang as $index => $kode_barang) {
             $product = Product::where('kode_barang', $kode_barang)->first();
@@ -185,62 +152,51 @@ class TransaksiJualController extends Controller
             // Validasi stok
             if ($product->stok < $request->jumlah[$index]) {
                 Alert::error('Gagal', "Stok tidak cukup untuk barang $kode_barang");
-                return redirect()->route('transaksi_jual.create');
+                return back()->withInput();
             }
 
             // Validasi diskon tidak melebihi harga jual
             $diskon = $request->diskon[$index] ?? 0;
             if ($diskon > $request->harga_jual[$index]) {
                 Alert::error('Gagal', "Diskon untuk barang $kode_barang tidak boleh melebihi harga jual.");
-                return redirect()->route('transaksi_jual.create');
+                return back()->withInput();
             }
 
             // Hitung subtotal setelah diskon
             $subtotal = ($request->harga_jual[$index] * $request->jumlah[$index]) - $diskon;
 
-            // Simpan data transaksi penjualan
-            $transaksi_jual = transaksi_jual::create([
+            TransaksiJualItem::create([
+                'transaksi_jual_id' => $transaksi_jual->id,
                 'product_id' => $product->id,
-                'pembeli_id' => $pembeli->id,
-                'harga_jual' => $request->harga_jual[$index],
                 'jumlah' => $request->jumlah[$index],
-                'diskon' => $diskon, // Diskon sebagai nilai potongan harga langsung
+                'harga' => $request->harga_jual[$index],
+                'diskon' => $request->diskon[$index],
                 'subtotal' => $subtotal,
-                'metode_pembayaran' => $request->metode_pembayaran,
-                'status' => $request->status,
             ]);
-
-            // Jika status lunas, catat sebagai pemasukan
-            if ($transaksi_jual->status === 'lunas') {
-                Pemasukan::create([
-                    'transaksi_jual_id' => $transaksi_jual->id,
-                    'jumlah' => $subtotal,
-                ]);
-            }
-
-            // Jika status belum_lunas, simpan ke tabel tagihan
-            if ($request->status === 'belum_lunas') {
-                // Hitung alokasi pembayaran berdasarkan proporsi subtotal terhadap total_harga
-                $alokasi_dibayar = ($subtotal / $total_harga) * $request->total_dibayar;
-                $sisa_tagihan = $subtotal - $alokasi_dibayar;
-
-                // Catat alokasi pembayaran awal sebagai pemasukan
-                Pemasukan::create([
-                    'transaksi_jual_id' => $transaksi_jual->id,
-                    'jumlah' => $alokasi_dibayar,
-                ]);
-
-                // Simpan sisa tagihan
-                tagihan::create([
-                    'transaksi_jual_id' => $transaksi_jual->id,
-                    'status' => 'belum_lunas',
-                    'tagihan' => $sisa_tagihan,
-                ]);
-            }
+            $total_harga += $subtotal;
 
             // Kurangi stok produk setelah penjualan
             $product->stok -= $request->jumlah[$index];
             $product->save();
+        }
+        $transaksi_jual->total_harga = $total_harga;
+        $transaksi_jual->save();
+        if ($request->status == 'lunas') {
+            Pemasukan::create([
+                'transaksi_jual_id' => $transaksi_jual->id,
+                'jumlah' => $total_harga,
+            ]);
+        } else {
+            Pemasukan::create([
+                'transaksi_jual_id' => $transaksi_jual->id,
+                'jumlah' => $request->total_dibayar,
+            ]);
+            $tagihan = $total_harga - $request->total_dibayar;
+            tagihan::create([
+                'transaksi_jual_id' => $transaksi_jual->id,
+                'status'=> 'belum lunas',
+                'tagihan'=> $tagihan,
+            ]);
         }
 
         // Setelah transaksi berhasil disimpan
@@ -249,7 +205,7 @@ class TransaksiJualController extends Controller
         // Redirect ke halaman cetak dengan no_pembelian dan URL nota
         return redirect()->route('nota.cetak.pembelian', ['no_pembelian' => $no_baru]);
     }
-  
+
     public function destroy($id)
     {
         $transaksi_jual = transaksi_jual::findOrFail($id);

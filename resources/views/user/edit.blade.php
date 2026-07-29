@@ -30,7 +30,7 @@
                     <label for="password"
                         class="block mb-2 text-lg font-medium text-gray-900 dark:text-white">Password</label>
                     <div class="relative">
-                        <input type="password" name="password" id="password" required
+                        <input type="password" name="password" id="password"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-md font-medium rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
                         <div class="absolute inset-y-0 right-3 flex items-center pl-3  cursor-pointer">
                             <svg id="hidePassword" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"

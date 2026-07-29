@@ -10,21 +10,18 @@ class transaksi_jual extends Model
     use SoftDeletes;
     protected $table = "transaksi_jual";
     protected $fillable = [
-        "product_id",
         "pembeli_id",
-        "jumlah",
-        "diskon",
-        "subtotal",
+        "total_harga",
         "metode_pembayaran",
         "status",
     ];
-    public function product()
+    public function transaksi_jual_items()
     {
-        return $this->belongsTo(product::class);
+        return $this->hasMany(TransaksiJualItem::class);
     }
     public function tagihan()
     {
-        return $this->belongsTo(tagihan::class);
+        return $this->belongsTo(tagihan::class, 'transaksi_jual_id')->withTrashed();
     }
 
     public function pembeli()

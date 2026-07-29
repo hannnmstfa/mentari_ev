@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\customer_service;
 use App\Models\pemasukan_service;
 use App\Models\sparepart;
+use App\Models\SparepartService;
 use App\Models\transaksi_service;
 use Illuminate\Http\Request;
 use RealRashid\SweetAlert\Facades\Alert;
@@ -39,17 +40,17 @@ class TransaksiServiceController extends Controller
         ]);
 
         // Initialize total_dibayar with biaya_service
-        $total_dibayar = $request->biaya_service ?? 0;
+        $total_dibayar = 0;
 
         // Pembuatan No Service
-        $data_terakhir = customer_service::orderBy('no_service', 'desc')->first();
-        if($data_terakhir){
+        $data_terakhir = customer_service::withTrashed()->orderBy('no_service', 'desc')->first();
+        if ($data_terakhir) {
             $data_terakhir = (int) $data_terakhir->no_service;
-        }else{
+        } else {
             $data_terakhir = 0;
         }
         $no_service = $data_terakhir + 1;
-        $no_service = str_pad($no_service,4,'0', STR_PAD_LEFT);
+        $no_service = str_pad($no_service, 4, '0', STR_PAD_LEFT);
         // Save customer_service data
         $customer_service = customer_service::create([
             'no_service' => $no_service,
@@ -57,9 +58,12 @@ class TransaksiServiceController extends Controller
             'alamat' => $request->alamat,
             'noHP' => $request->noHP,
             'keterangan' => $request->keterangan,
-            'total_dibayar' => $total_dibayar, // Initial value is biaya_service
         ]);
-
+        $transaksi_service = transaksi_service::create([
+            'customer_service_id' => $customer_service->id,
+            'biaya_service' => $request->biaya_service,
+            'metode_pembayaran' => $request->metode_pembayaran,
+        ]);
         // Check if spareparts are selected
         if (!empty($request->kode_sparepart)) {
             foreach ($request->kode_sparepart as $index => $kode_sparepart) {
@@ -85,26 +89,16 @@ class TransaksiServiceController extends Controller
                 }
 
                 $subtotal = ($request->harga_jual_sparepart[$index] * $request->jumlah[$index]) - $diskon;
-
-                // Save transaksi_service data
-                $transaksi_service = transaksi_service::create([
+                SparepartService::create([
+                    'transaksi_service_id' => $transaksi_service->id,
                     'sparepart_id' => $sparepart->id,
-                    'customer_service_id' => $customer_service->id,
-                    'harga_jual_sparepart' => $request->harga_jual_sparepart[$index],
                     'jumlah' => $request->jumlah[$index],
+                    'harga_jual_sparepart' => $request->harga_jual_sparepart[$index],
                     'diskon' => $diskon,
                     'subtotal' => $subtotal,
-                    'biaya_service' => $request->biaya_service,
-                    'metode_pembayaran' => $request->metode_pembayaran,
                 ]);
-
                 // Save data into pemasukan_service with transaksi_service_id
-                pemasukan_service::create([
-                    'customer_service_id' => $customer_service->id,
-                    'transaksi_service_id' => $transaksi_service->id,
-                ]);
 
-                // Add subtotal to total_dibayar
                 $total_dibayar += $subtotal;
 
                 // Reduce sparepart stock
@@ -118,13 +112,20 @@ class TransaksiServiceController extends Controller
                 'transaksi_service_id' => null, // Set transaksi_service_id to null
             ]);
         }
-
-        // Update total_dibayar in customer_service
-        $customer_service->update(['total_dibayar' => $total_dibayar]);
+        pemasukan_service::create([
+            'customer_service_id' => $customer_service->id,
+            'transaksi_service_id' => $transaksi_service->id,
+        ]);
+        $transaksi_service->update([
+            'total_harga' => $total_dibayar,
+        ]);
+        $customer_service->update([
+            'total_dibayar' => $total_dibayar + $request->biaya_service,
+        ]);
 
         // Show success notification
         Alert::success('Sukses', 'Berhasil menambahkan transaksi service');
         return redirect()->route('transaksi_service.create');
     }
- 
+
 }

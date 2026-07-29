@@ -31,25 +31,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    // 
-    Route::post('/transaksi_service/cari', [TransaksiServiceController::class, 'cariproduk'])->name('transaksi_service.cari');
-
-    Route::resource('/transaksi_service', TransaksiServiceController::class)->except('show');
-    // routes/web.php
-
-    Route::resource('/transaksi_jual', TransaksiJualController::class)->except('show');
-    Route::get('/transaksi_jual/search', [TransaksiJualController::class, 'search'])->name('search');
-    Route::get('/search_modal', [TransaksiJualController::class, 'search_modal']);
-    Route::post('/transaksi_jual/cari', [TransaksiJualController::class, 'cariproduk'])->name('transaksi_jual.cari');
-    Route::resource('/pemasukan', PemasukanController::class)->except('show');
-    Route::post('/pemasukan', [PemasukanController::class, 'index'])->name('pemasukan.index');
     Route::get('/pemasukan/export', [PemasukanController::class, 'export'])->name('pemasukan.export');
-    Route::resource('/user', UserController::class);
-    Route::resource('/pemasukan_service', PemasukanServiceController::class)->except('show');
-    Route::post('/pemasukan_service', [PemasukanServiceController::class, 'index'])->name('pemasukan_service.index');
 
     Route::get('/pemasukan-service/export', [PemasukanServiceController::class, 'export'])->name('pemasukan_service.export');
-    Route::resource('/tagihan', TagihanController::class);
     Route::resource('/pengeluaran', PengeluaranController::class)->except('show');
     Route::post('/pengeluaran/history', [PengeluaranController::class, 'history'])->name('pengeluaran.history');
     Route::post('/pengeluaran/filter', [PengeluaranController::class, 'filter'])->name('pengeluaran.filter');
@@ -84,20 +68,32 @@ Route::middleware('auth')->group(function () {
             // Cek Role Admin
             if (Auth::check() && Auth::user()->role !== 'superadmin') {
                 // Alert ketika akses ditolak
-                Alert::error('Akses Ditolak', 'Anda Tidak Memiliki Izin Akses Halaman Tersebut');
-                return redirect()->back();
+                abort(403, "Anda tidak diizinkan mengakses halaman ini");
             }
             return $next($request);
         }
     ], function () {
-        Route::resource('/stok', StokController::class)->names('stok');
-        Route::resource('/barang-masuk', BarangMasukController::class)->names('barang_masuk');
-
+        Route::resource('/user', UserController::class)->names('user');
+        Route::prefix('sepeda-listrik')->group(function () {
+            Route::resource('/stok', StokController::class)->names('stok')->except('show');
+            Route::resource('/barang-masuk', BarangMasukController::class)->names('barang_masuk')->except('show');
+        });
         Route::resource('/laporan', LaporanController::class);
-
-        Route::resource('/sparepart/barang_masuk_sparepart', SparepartMasukController::class);
-        Route::resource('/sparepart/stok_sparepart', SparepartController::class);
+        Route::prefix('sparepart')->group(function () {
+            Route::resource('/barang_masuk', SparepartMasukController::class)->names('barang_masuk_sparepart')->except('show');
+            Route::resource('/stok', SparepartController::class)->names('stok_sparepart')->except('show');
+        });
     });
+
+    Route::prefix('transaksi')->group(function () {
+        Route::resource('/penjualan-sepeda', TransaksiJualController::class)->except('show')->names('transaksi_jual');
+        Route::resource('/sparepart_service', TransaksiServiceController::class)->except('show')->names('transaksi_service');
+    });
+    Route::prefix('pemasukan')->group(function () {
+        Route::resource('/sepeda', PemasukanController::class)->except('show', 'create', 'store')->names('pemasukan');
+        Route::resource('/sparepart-service', PemasukanServiceController::class)->except('show', 'create')->names('pemasukan_service');
+    });
+    Route::resource('/tagihan', TagihanController::class)->names('tagihan');
 });
 
 require __DIR__ . '/auth.php';

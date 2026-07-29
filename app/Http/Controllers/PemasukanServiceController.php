@@ -16,44 +16,8 @@ class PemasukanServiceController extends Controller
 {
     public function index(Request $request)
     {
-        // Ambil query pencarian dari request
-        $search = $request->input('search');
-        $startDate = $request->input('start_date');
-        $endDate = $request->input('end_date');
-
-        // Query data dengan filter pencarian
-        $query = pemasukan_service::with(['customer_service', 'transaksi_service.sparepart']);
-        // $query = pemasukan_service::all();
-
-        if ($search) {
-            $query->whereHas('customer_service', function ($q) use ($search) {
-                $q->where('nama_customer', 'like', '%' . $search . '%')
-                    ->orWhere('keterangan', 'like', '%' . $search . '%');
-            })->orWhereHas('transaksi_service.sparepart', function ($q) use ($search) {
-                $q->where('nama_sparepart', 'like', '%' . $search . '%');
-            });
-        }
-
-        // Filter berdasarkan rentang tanggal jika ada
-        if ($startDate && $endDate) {
-            $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-        } elseif ($startDate) {
-            $query->whereDate('created_at', '>=', $startDate);
-        } elseif ($endDate) {
-            $query->whereDate('created_at', '<=', $endDate);
-        }
-
-        // Paginate hasil query (15 item per halaman)
-        $pemasukan = $query->paginate(15)->appends([
-            'search' => $search,
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-        ]);
-        $bulan = $request->bulan ?? date("Y-m");
-
-        $history_transaksi = pemasukan_service::onlyTrashed()->where("created_at", "LIKE", $bulan . '%')->orderBy('created_at', 'asc')->get();
         // Kirim data ke view
-        return view("pemasukan_service.index", compact("pemasukan", "search", "startDate", "endDate", "history_transaksi", "bulan"));
+        return view("pemasukan_service.index");
     }
     public function export(Request $request)
     {
@@ -69,12 +33,13 @@ class PemasukanServiceController extends Controller
     public function destroy($id)
     {
         // Cari data pemasukan service berdasarkan ID
-        $pemasukanService = pemasukan_service::find($id);
+        $pemasukanService = pemasukan_service::findOrFail($id);
         if ($pemasukanService->transaksi_service_id !== null) {
-            $sparepart = sparepart::where('id', $pemasukanService->transaksi_service->sparepart_id)->first();
-            // dd($product);
-            $sparepart->stok_sparepart += $pemasukanService->transaksi_service->jumlah;
-            $sparepart->save();
+            foreach ($pemasukanService->transaksi_service->sparepart_service as $sparepart_service) {
+                $sparepart = $sparepart_service->sparepart;
+                $sparepart->stok_sparepart += $pemasukanService->transaksi_service->jumlah;
+                $sparepart->save();
+            }
         }
         // Jika data tidak ditemukan, kembalikan pesan error
         if (!$pemasukanService) {

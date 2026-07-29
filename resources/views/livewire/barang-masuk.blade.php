@@ -28,6 +28,10 @@
                 Filter</a>
         </form>
     </div>
+    <p class="text-xs {{ $start_date && $end_date ? '' : 'hidden' }} text-gray-500 italic">Menampilkan data dari tanggal <span
+            class="font-bold text-yellow-400">{{ \Carbon\Carbon::parse($start_date)->isoFormat('DD-MM-YYYY') }}</span>
+        hingga <span
+            class="font-bold text-yellow-400">{{ \Carbon\Carbon::parse($end_date)->isoFormat('DD-MM-YYYY') }}</span></p>
     <div class="relative sm:rounded-lg p-1">
         <div id="loader">
             <x-loader />
@@ -35,32 +39,33 @@
         <table id="myTable" class="hidden w-full text-sm text-center rtl:text-right text-gray-500 dark:text-gray-400">
             <thead class="text-xs text-gray-700 uppercase bg-gray-200 dark:bg-gray-700 dark:text-gray-400">
                 <tr>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">No</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Tanggal Masuk</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Kode Barang</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Nama</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Warna</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Gambar</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Jumlah Brg</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Harga Beli</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Total Bayar</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Action</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">No</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Tanggal Masuk</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Kode Barang</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Nama</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Warna</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Gambar</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Jumlah Brg</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Harga Beli</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Total Bayar</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Action</th>
                 </tr>
             </thead>
             <tbody id="tbody" class="text-center">
                 @foreach ($barang_masuk as $item)
-                    <tr class="bg-white border text-center dark:bg-gray-800 dark:border-gray-700">
+                    <tr class="odd:bg-white even:bg-green-100 border text-center dark:bg-gray-800 dark:border-gray-700">
                         <th scope="row"
                             class="auto-no px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
                             {{ $loop->iteration }}
                         </th>
                         <td class="px-6 py-4">
-                            <p class="text-nowrap">
-                                {{ \Carbon\Carbon::parse($item->created_at)->isoFormat('dddd, DD MMMM YYYY') }}
+                            <p class="text-nowrap font-semibold">
+                                {{ \Carbon\Carbon::parse($item->created_at)->isoFormat('ddd, DD MMM YYYY') }}
                             </p>
-                            
-                            @if ($item->created_at !== $item->updated_at)
-                            <p class="text-xs">Terakhir diedit pada {{ $item->updated_at }}</p>
+
+                            @if ($item->created_at != $item->updated_at)
+                                <p class="text-xs text-gray-400">Terakhir diedit: <span
+                                        class="text-nowrap">{{ $item->updated_at->isoFormat('dddd, DD MMM YYYY') }}</span></p>
                             @endif
                         </td>
                         <td class="px-6 py-4">{{ $item->product->kode_barang }}</td>
@@ -83,7 +88,7 @@
                                     class="font-medium px-2 py-1 border border-blue-600 rounded-md text-blue-600 dark:text-blue-500 hover:underline">Edit</a>
                                 <a data-confirm-delete2="true"
                                     data-caption="Apakah Anda yakin ingin menghapus data dengan kode produk <strong>{{ $item->product->kode_barang }}</strong>?"
-                                    href="{{ route('stok.destroy', $item->id) }}">
+                                    href="{{ route('barang_masuk.destroy', $item->id) }}">
                                     <button class=" px-2 py-1 font-medium bg-red-600 text-white rounded-md">Hapus</button>
                                 </a>
                             </div>
@@ -93,5 +98,5 @@
             </tbody>
         </table>
     </div>
-    <x-simple-datatables />
+    <x-simple-datatables/>
 </div>

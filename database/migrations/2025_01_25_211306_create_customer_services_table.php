@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('alamat');
             $table->string('noHP');
             $table->string('keterangan');
-            $table->integer('total_dibayar');
+            $table->integer('total_dibayar')->default(0);
             $table->timestamps();
             $table->softDeletes();
         });

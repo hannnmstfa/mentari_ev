@@ -12,43 +12,10 @@ use RealRashid\SweetAlert\Facades\Alert;
 class TagihanController extends Controller
 {
 
-    public function index(Request $request)
+    public function index()
     {
-        // Ambil query pencarian dan filter tanggal dari request
-        $search = $request->input('search');
-        $startDate = $request->input('start_date');
-        $endDate = $request->input('end_date');
-
-        // Query data dengan relasi
-        $query = Tagihan::with(['transaksi_jual.product', 'transaksi_jual.pembeli']);
-
-        // Filter berdasarkan pencarian (jika ada)
-        if ($search) {
-            $query->whereHas('transaksi_jual.pembeli', function ($q) use ($search) {
-                $q->where('nama_pembeli', 'like', '%' . $search . '%');
-            })->orWhereHas('transaksi_jual.product', function ($q) use ($search) {
-                $q->where('nama', 'like', '%' . $search . '%');
-            });
-        }
-
-        // Filter berdasarkan rentang tanggal (jika ada)
-        if ($startDate && $endDate) {
-            $query->whereBetween(DB::raw('DATE(updated_at)'), [$startDate, $endDate]);
-        } elseif ($startDate) {
-            $query->whereDate('updated_at', '>=', $startDate);
-        } elseif ($endDate) {
-            $query->whereDate('updated_at', '<=', $endDate);
-        }
-
-        // Paginate hasil query (15 item per halaman)
-        $tagihan = $query->paginate(15)->appends([
-            'search' => $search,
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-        ]);
-
-        // Kirim data ke view
-        return view("tagihan.index", compact("tagihan", "search", "startDate", "endDate"));
+       
+        return view("tagihan.index");
     }
 
     public function update(Request $request, $id)

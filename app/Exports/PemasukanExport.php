@@ -7,8 +7,11 @@ use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Carbon\Carbon;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Events\AfterSheet;
 
-class PemasukanExport implements FromCollection, WithHeadings, WithMapping
+class PemasukanExport implements FromCollection, WithHeadings, WithMapping, WithEvents, ShouldAutoSize
 {
     protected $startDate;
     protected $endDate;
@@ -23,7 +26,7 @@ class PemasukanExport implements FromCollection, WithHeadings, WithMapping
 
     public function collection()
     {
-        $query = Pemasukan::with(['transaksi_jual.product', 'transaksi_jual.pembeli']);
+        $query = Pemasukan::with(['transaksi_jual.transaksi_jual_items', 'transaksi_jual.pembeli']);
 
         if ($this->search) {
             $query->whereHas('transaksi_jual.pembeli', function ($q) {
@@ -44,8 +47,51 @@ class PemasukanExport implements FromCollection, WithHeadings, WithMapping
                 $query->where('updated_at', '<=', $this->endDate);
             }
         }
-
+        // dd($query->get());
         return $query->get();
+    }
+    public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class => function (AfterSheet $event) {
+
+                $lastRow = $event->sheet->getHighestRow();
+                // Wrap text kolom Sparepart, Harga, Diskon
+                $event->sheet->getStyle('E:G')
+                    ->getAlignment()
+                    ->setWrapText(true);
+
+                $event->sheet->getStyle('A1:K1')->applyFromArray([
+                    'font' => [
+                        'bold' => true,
+                        'size' => 12,
+                    ],
+                    'alignment' => [
+                        'horizontal' => 'center',
+                    ],
+                ]);
+
+                $event->sheet->getStyle("A:D")
+                    ->applyFromArray([
+                        'alignment' => [
+                            'vertical' => 'center',
+                            'horizontal' => 'center',
+                        ],
+                    ]);
+                $event->sheet->getStyle("H:K")
+                    ->applyFromArray([
+                        'alignment' => [
+                            'vertical' => 'center',
+                            'horizontal' => 'center',
+                        ],
+                    ]);
+    
+                // Auto height
+                foreach ($event->sheet->getRowDimensions() as $row) {
+                    $row->setRowHeight(-1);
+                }
+            },
+        ];
     }
 
     public function headings(): array
@@ -56,30 +102,44 @@ class PemasukanExport implements FromCollection, WithHeadings, WithMapping
             'No Pembelian',
             'Nama Pembeli',
             'Produk',
-            'Jumlah Produk',
-            'Total Harga',
+            'Diskon',
+            'Subtotal',
             'Total Bayar',
-            'Metode Bayar',
-            'Status'
+            'Jumlah Bayar',
+            'Metode Pembayaran',
+            'Status',
         ];
     }
 
-    public function map($pemasukan): array
+    public function map($data): array
     {
-        static $index = 0;
-        $index++;
+        static $index = 1;
+        $transaksi_jual = $data->transaksi_jual;
+        $productList = [];
+        $diskonList = [];
+        $subtotalList = [];
+
+        foreach ($transaksi_jual->transaksi_jual_items as $produk) {
+            $productList[] = $produk->product->kode_barang . ' - ' . $produk->product->nama . ' @Rp' . number_format($produk->harga, 0, ',', '.') . ' (x' . $produk->jumlah . ')';
+            $diskonList[] = 'Rp ' . number_format($produk->diskon, 0, ',', '.');
+            $subtotalList[] = 'Rp ' . number_format($produk->subtotal, 0, ',', '.');
+        }
+        $product = implode("\n", $productList);
+        $diskon = implode("\n", $diskonList);
+        $subtotal = implode("\n", $subtotalList);
 
         return [
-            $index,
-            Carbon::parse($pemasukan->updated_at)->isoFormat('dddd, DD MMMM YYYY'),
-            $pemasukan->transaksi_jual->pembeli->no_pembelian,
-            $pemasukan->transaksi_jual->pembeli->nama_pembeli,
-            $pemasukan->transaksi_jual->product->nama,
-            $pemasukan->transaksi_jual->jumlah,
-            'Rp ' . number_format($pemasukan->transaksi_jual->subtotal, 0, ',', '.'),
-            'Rp ' . number_format($pemasukan->jumlah, 0, ',', '.'),
-            $pemasukan->transaksi_jual->metode_pembayaran,
-            ucfirst($pemasukan->transaksi_jual->status)
+            $index++,
+            Carbon::parse($data->created_at)->isoFormat('ddd, DD MMM YYYY'),
+            $transaksi_jual->pembeli->no_pembelian,
+            $transaksi_jual->pembeli->nama_pembeli,
+            $product,
+            $diskon,
+            $subtotal,
+            'Rp ' . number_format($transaksi_jual->total_harga, 0,',', '.'),
+            'Rp ' . number_format($data->jumlah, 0, ',', '.'),
+            strtoupper($transaksi_jual->metode_pembayaran),
+            ucwords(str_replace('_', ' ', $transaksi_jual->status)),
         ];
     }
 }

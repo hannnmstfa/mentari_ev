@@ -11,30 +11,10 @@ class SparepartMasukController extends Controller
 {
     public function index(Request $request)
     {
-        // Ambil query pencarian dari request
-        $search = $request->input('search');
-
-        // Query data dengan filter pencarian
-        $query = barang_masuk_sparepart::with('sparepart');
-        if ($search) {
-            // Pecah kata kunci pencarian menjadi array
-            $keywords = explode(' ', $search);
-            $query->whereHas('sparepart', function ($q) use ($keywords) {
-                foreach ($keywords as $keyword) {
-                    $q->where(function ($q) use ($keyword) {
-                        $q->where('kode_sparepart', 'like', '%' . $keyword . '%')
-                            ->orWhere('nama_sparepart', 'like', '%' . $keyword . '%');
-                    });
-                }
-            });
-        }
-        $totalJumlah = $query->sum('jumlah');
-        $totalBayar = $query->sum('total_bayar');
-        // Paginate hasil query (5 item per halaman)
-        $barang_masuk_sparepart = $query->paginate(15)->appends(['search' => $search]);
+        $barangMasukPart = barang_masuk_sparepart::orderByDesc('created_at')->get();
 
         // Kirim data ke view
-        return view("sparepart.barang_masuk_sparepart.index", compact("barang_masuk_sparepart", "search", "totalBayar", "totalJumlah"));
+        return view("sparepart.barang_masuk_sparepart.index", compact("barangMasukPart"));
     }
     public function create()
     {
@@ -160,8 +140,8 @@ class SparepartMasukController extends Controller
     {
         $barang_masuk_sparepart = barang_masuk_sparepart::findOrFail($id);
         $sparepart = $barang_masuk_sparepart->sparepart;
-        $sparepart->stok_sparepart -= $sparepart->jumlah;
-        if ($sparepart->stok_sparepart > 0) {
+        $sparepart->stok_sparepart -= $barang_masuk_sparepart->jumlah;
+        if ($sparepart->stok_sparepart < 0) {
             $sparepart->stok_sparepart = 0;
         }
         $sparepart->save();

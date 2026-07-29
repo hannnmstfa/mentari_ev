@@ -50,7 +50,7 @@
                             <p class="text-xs text-gray-500 dark:text-gray-400 uppercase">jpg,jpeg,png,webp,svg
                             </p>
                         </div>
-                        <input id="dropzone-file" name="gambar" type="file" class="hidden" />
+                        <input id="dropzone-file" name="gambar" type="file" accept="image/*" class="hidden" />
                     </label>
                 </div>
 

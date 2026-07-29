@@ -21,8 +21,8 @@ class pemasukan_service extends Model
     {
         return $this->belongsTo(customer_service::class)->withTrashed();
     }
-    public function sparepart()
-    {
-        return $this->belongsTo(sparepart::class);
-    }
+    // public function sparepart()
+    // {
+    //     return $this->belongsTo(sparepart::class);
+    // }
 }

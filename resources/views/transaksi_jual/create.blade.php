@@ -22,55 +22,48 @@
                     </button>
                 </div>
                 <!-- Modal body -->
-                <div class="p-4 md:p-5 ">
-                    <label for="table-search" class="sr-only">Search</label>
-                    <div class="relative mt-1">
-                        <div
-                            class="absolute inset-y-0 rtl:inset-r-0 start-0 flex items-center ps-3 pointer-events-none">
-                            <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true"
-                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                                    stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" />
-                            </svg>
-                        </div>
-                        <input type="text" autofocus id="search_modal"
-                            class="block pt-2 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg w-80 bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                            placeholder="Search for items">
+                <div class="p-4 md:p-5 relative">
+                    <div id="loader">
+                        <x-loader />
                     </div>
-                    <div class="overflow-y-auto">
-                    <table
-                        class="w-full overflow-y-auto text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 mt-4"
+                    <table id="myTable"
+                        class="hidden w-full overflow-y-auto text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 mt-4"
                         id="default-table">
                         <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                             <tr>
-                                <th scope="col" class="px-6 py-3">No</th>
-                                <th scope="col" class="px-6 py-3">Nama</th>
-                                <th scope="col" class="px-6 py-3">Warna</th>
-                                <th scope="col" class="px-6 py-3">Stok</th>
-                                <th scope="col" class="px-6 py-3">Harga Jual</th>
-                                <th scope="col" class="px-6 py-3">Aksi</th>
+                                <th scope="col" class="px-6 py-3 bg-yellow-200">Kode Barang</th>
+                                <th scope="col" class="px-6 py-3 bg-yellow-200">Nama</th>
+                                <th scope="col" class="px-6 py-3 bg-yellow-200">Warna</th>
+                                <th scope="col" class="px-6 py-3 bg-yellow-200">Stok</th>
+                                <th scope="col" class="px-6 py-3 bg-yellow-200">Harga Jual</th>
+                                <th scope="col" class="px-6 py-3 bg-yellow-200">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="transaksi-tbody">
                             @foreach ($products as $product)
-                            <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-                                <td class="px-6 py-4">{{ $product->kode_barang }}</td>
-                                <td class="px-6 py-4">{{ $product->nama }}</td>
-                                <td class="px-6 py-4">{{ $product->warna }}</td>
-                                <td class="px-6 py-4">{{ $product->stok }}</td>
-                                <td class="px-6 py-4">{{ $product->harga_jual }}</td>
-                                <td class="px-6 py-4">
-                                    <button type="button" data-modal-toggle="crud-modal"
-                                        class="px-4 py-2 bg-yellow-400 rounded-md hover:bg-yellow-400 text-white"
-                                        onclick="selectProduct('{{ $product->kode_barang }}', '{{ $product->nama }}', '{{ $product->warna }}', '{{ $product->stok }}', '{{ $product->harga_jual }}')">
-                                        Pilih
-                                    </button>
-                                </td>
-                            </tr>
+                                <tr class="odd:bg-white even:bg-green-100 border-b dark:bg-gray-800 dark:border-gray-700">
+                                    <td class="px-6 py-4">{{ $product->kode_barang }}</td>
+                                    <td class="px-6 py-4">{{ $product->nama }}</td>
+                                    <td class="px-6 py-4">{{ $product->warna }}</td>
+                                    <td class="px-6 py-4">{{ $product->stok }}</td>
+                                    <td class="px-6 py-4">
+                                        @if ($product->harga_jual)
+                                            <p>Rp{{ number_format($product->harga_jual) }}</p>
+                                        @else
+                                            <p class="text-xs text-red-500 italic">belum diatur</p>
+                                        @endif
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <button type="button" data-modal-toggle="crud-modal"
+                                            class="px-4 py-2 bg-yellow-400 text-xs uppercase rounded-md hover:bg-yellow-600 text-white"
+                                            onclick="selectProduct('{{ $product->kode_barang }}', '{{ $product->nama }}', '{{ $product->warna }}', '{{ $product->stok }}', '{{ $product->harga_jual }}')">
+                                            Pilih
+                                        </button>
+                                    </td>
+                                </tr>
                             @endforeach
                         </tbody>
                     </table>
-                    </div>
                 </div>
             </div>
         </div>
@@ -79,14 +72,14 @@
     <section class="h-max p-6 bg-white dark:bg-gray-900 rounded-lg shadow-md">
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-yellow-400 font-black text-3xl">Tambahkan Transaksi Sepeda</h1>
-            <a href="{{route('transaksi_jual.index')}}"
-                class="text-gray-100 bg-yellow-400 rounded-md font-semibold px-4 py-2 hover:bg-blue-800">
+            <!-- <a href="{{route('transaksi_jual.index')}}"
+                class="text-gray-100 bg-blue-600 rounded-md font-semibold px-4 py-2 hover:bg-blue-800">
                 Back
-            </a>
+            </a> -->
         </div>
         <hr class="border-blue-300 mb-6">
         <button data-modal-target="crud-modal" data-modal-toggle="crud-modal"
-            class="block text-white bg-yellow-400 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-yellow-400 dark:hover:bg-yellow-400 dark:focus:ring-blue-800 mb-6">
+            class="block text-white bg-yellow-400 hover:opacity-80 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-yellow-400 dark:hover:bg-yellow-400 dark:focus:ring-blue-800 mb-6">
             List Barang
         </button>
         <section class="container my-4 flex flex-col gap-6 ">
@@ -102,25 +95,25 @@
                     <div>
                         <label for="nama_pembeli"
                             class="block mb-2 text-lg font-medium text-gray-900 dark:text-white">Nama Pembeli</label>
-                        <input type="text" name="nama_pembeli" required
+                        <input type="text" name="nama_pembeli" required value="{{ old('nama_pembeli') }}"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-md font-medium rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
                     </div>
                     <div>
                         <label for="alamat" class="block mb-2 text-lg font-medium text-gray-900 dark:text-white">Alamat
                             Pembeli</label>
-                        <input type="text" name="alamat" required
+                        <input type="text" name="alamat" required value="{{ old('alamat') }}"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-md font-medium rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
                     </div>
                     <div>
                         <label for="noHP" class="block mb-2 text-lg font-medium text-gray-900 dark:text-white">No
                             Handphone</label>
-                        <input type="text" name="noHP" minlength="7" required
-                            class="bg-gray-50 border border-gray-300 text-gray-900 text-md font-medium rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+                        <input type="text" name="noHP" minlength="7" required value="{{ old('noHP') }}"
+                            class="bg-gray-50 border {{ $errors->has('noHP') ? 'border-red-500' : 'border-gray-300' }} text-gray-900 text-md font-medium rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
                     </div>
                     <div>
                         <label for="tanggal_kirim"
                             class="block mb-2 text-lg font-medium text-gray-900 dark:text-white">Tanggal Kirim</label>
-                        <input type="date" name="tanggal_kirim" required
+                        <input type="date" name="tanggal_kirim" required value="{{ old('tanggal_kirim') }}"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-md font-medium rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
                     </div>
                     <div>
@@ -130,8 +123,10 @@
                         <select name="metode_pembayaran" id="status" required
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-md font-medium rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
                             <option value="" disabled selected>Pilih status pembayaran</option>
-                            <option value="tunai">tunai</option>
-                            <option value="kredit">kredit</option>
+                            <option value="tunai" {{ old('metode_pembayaran') == 'tunai' ? 'selected' : '' }}>tunai
+                            </option>
+                            <option value="kredit" {{ old('metode_pembayaran') == 'kredit' ? 'selected' : '' }}>kredit
+                            </option>
                         </select>
                     </div>
                     <div>
@@ -140,8 +135,9 @@
                         <select name="status" id="status" required
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-md font-medium rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
                             <option value="" disabled selected>Pilih status pembayaran</option>
-                            <option value="lunas">Lunas</option>
-                            <option value="belum_lunas">Belum Lunas</option>
+                            <option value="lunas" {{ old('status') == 'lunas' ? 'selected' : '' }}>Lunas</option>
+                            <option value="belum_lunas" {{ old('status') == 'belum_lunas' ? 'selected' : '' }}>Belum Lunas
+                            </option>
                         </select>
                     </div>
                 </div>
@@ -153,6 +149,7 @@
                     <label class="block mb-2 text-lg font-medium text-gray-900 dark:text-white">Total Harga Sebelum
                         Diskon</label>
                     <input type="number" name="subtotal" id="total_sebelum_diskon" disabled
+                        value="{{ old('subtotal') }}"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-md font-medium rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
                 </div>
                 <!--  -->
@@ -165,10 +162,10 @@
                 <div class="mt-6">
                     <label for="total_dibayar"
                         class="block mb-2 text-lg font-medium text-gray-900 dark:text-white">Total Dibayar</label>
-                    <input type="number" name="total_dibayar" required
+                    <input type="number" name="total_dibayar" required value="{{ old('total_dibayar') }}"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-md font-medium rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
                 </div>
-                  <button type="submit"
+                <button type="submit"
                     class="mt-6 px-6 py-2 bg-yellow-400 text-white rounded-lg hover:bg-blue-800 flex items-center justify-center gap-2">
                     <span class="submit-text">Simpan</span>
                     <i class="fa-solid fa-spinner fa-spin hidden"></i>
@@ -177,49 +174,17 @@
         </section>
     </section>
 </x-app-layout>
-
+<x-simple-datatables :perPage="5" />
 <script>
-let selectedProducts = []; // Array untuk menyimpan produk yang dipilih
+    let selectedProducts = []; // Array untuk menyimpan produk yang dipilih
 
-function closeModal() {
-    document.getElementById('crud-modal').classList.add('hidden');
-}
+    function closeModal() {
+        document.getElementById('crud-modal').classList.add('hidden');
+    }
 
-document.getElementById('search_modal').addEventListener('input', function() {
-    const query = this.value;
-
-    fetch(`/search_modal?query=${encodeURIComponent(query)}`)
-        .then(response => response.json())
-        .then(data => {
-            const tbody = document.getElementById('transaksi-tbody');
-
-            tbody.innerHTML = ''; // Kosongkan tabel sebelum menambahkan data baru
-
-            if (data.reload) {
-                fetch('/search_modal?query=default')
-                    .then(res => res.json())
-                    .then(defaultData => {
-                        populateTable(defaultData, tbody);
-                    })
-                    .catch(error => console.error('Error fetching default data:', error));
-            } else {
-                if (data.length === 0) {
-                    tbody.innerHTML = `
-                        <tr>
-                            <td colspan="6" class="text-center py-4">Tidak ada hasil ditemukan</td>
-                        </tr>
-                    `;
-                } else {
-                    populateTable(data, tbody);
-                }
-            }
-        })
-        .catch(error => console.error('Error:', error));
-});
-
-function populateTable(data, tbody) {
-    data.forEach((item, index) => {
-        tbody.innerHTML += /*html*/ `
+    function populateTable(data, tbody) {
+        data.forEach((item, index) => {
+            tbody.innerHTML += /*html*/ `
             <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
                 <td class="px-6 py-4">${index + 1}</td>
                 <td class="px-6 py-4">${item.nama}</td>
@@ -234,56 +199,56 @@ function populateTable(data, tbody) {
                 </td>
             </tr>
         `;
-    });
-}
-
-function selectProduct(kode_barang, nama, warna, stok, harga_jual) {
-    const existingProduct = selectedProducts.find(item => item.kode_barang === kode_barang);
-
-    if (existingProduct) {
-        alert("Produk ini sudah dipilih.");
-        return;
+        });
     }
 
-    let jumlah = prompt("Masukkan jumlah barang:");
-    jumlah = parseInt(jumlah); // Pastikan nilai diubah menjadi integer
+    function selectProduct(kode_barang, nama, warna, stok, harga_jual) {
+        const existingProduct = selectedProducts.find(item => item.kode_barang === kode_barang);
 
-    if (isNaN(jumlah) || jumlah <= 0 || jumlah > parseInt(stok)) {
-        alert("Jumlah tidak valid atau melebihi stok.");
-        return;
+        if (existingProduct) {
+            alert("Produk ini sudah dipilih.");
+            return;
+        }
+
+        let jumlah = prompt("Masukkan jumlah barang:");
+        jumlah = parseInt(jumlah); // Pastikan nilai diubah menjadi integer
+
+        if (isNaN(jumlah) || jumlah <= 0 || jumlah > parseInt(stok)) {
+            alert("Jumlah tidak valid atau melebihi stok.");
+            return;
+        }
+
+        let diskon = prompt("Masukkan diskon (nominal):") || 0;
+        if (isNaN(diskon) || diskon < 0) {
+            alert("Diskon tidak valid.");
+            return;
+        }
+        diskon = parseFloat(diskon);
+        let harga_sebelum_diskon = jumlah * harga_jual;
+        let subtotal = ((jumlah * harga_jual) - diskon);
+
+        selectedProducts.push({
+            kode_barang,
+            nama,
+            warna,
+            stok,
+            jumlah,
+            harga_jual,
+            diskon,
+            harga_sebelum_diskon, // Add this line
+            subtotal
+        });
+
+        updateProductList();
+        updateTotal();
     }
 
-    let diskon = prompt("Masukkan diskon (nominal):") || 0;
-    if (isNaN(diskon) || diskon < 0) {
-        alert("Diskon tidak valid.");
-        return;
-    }
-    diskon = parseFloat(diskon);
-    let harga_sebelum_diskon = jumlah * harga_jual;
-    let subtotal = ((jumlah * harga_jual) - diskon);
+    function updateProductList() {
+        const selectedProductsContainer = document.getElementById('selected-products');
+        selectedProductsContainer.innerHTML = '';
 
-    selectedProducts.push({
-        kode_barang,
-        nama,
-        warna,
-        stok,
-        jumlah,
-        harga_jual,
-        diskon,
-        harga_sebelum_diskon, // Add this line
-        subtotal
-    });
-
-    updateProductList();
-    updateTotal();
-}
-
-function updateProductList() {
-    const selectedProductsContainer = document.getElementById('selected-products');
-    selectedProductsContainer.innerHTML = '';
-
-    selectedProducts.forEach((transaksi_jual, index) => {
-        const productRow = /*html*/ `
+        selectedProducts.forEach((transaksi_jual, index) => {
+            const productRow = /*html*/ `
             <div class="flex justify-between items-center border p-4 my-2 rounded-lg bg-gray-50 dark:bg-gray-800">
                 <input type="hidden" name="kode_barang[]" value="${transaksi_jual.kode_barang}"/>
                 <input type="hidden" name="nama[]" value="${transaksi_jual.nama}"/>
@@ -314,74 +279,74 @@ function updateProductList() {
                 <button type="button" class="text-red-500 hover:text-red-700" onclick="removeProduct(${index})">Hapus</button>
             </div>
         `;
-        selectedProductsContainer.innerHTML += productRow;
-    });
-    document.querySelectorAll('input[name="jumlah[]"], input[name="diskon[]"]').forEach(input => {
-        input.addEventListener('input', function() {
-            const index = this.closest('.product-row').dataset.index;
-            const jumlah = parseFloat(this.value) || 0;
-
-            if (this.name === 'jumlah[]') {
-                selectedProducts[index].jumlah = jumlah;
-            } else {
-                selectedProducts[index].diskon = parseFloat(this.value) || 0;
-            }
-
-            // Update subtotal
-            selectedProducts[index].subtotal =
-                (selectedProducts[index].harga_jual * selectedProducts[index].jumlah) -
-                selectedProducts[index].diskon;
-
-            updateTotal();
+            selectedProductsContainer.innerHTML += productRow;
         });
-    });
-}
+        document.querySelectorAll('input[name="jumlah[]"], input[name="diskon[]"]').forEach(input => {
+            input.addEventListener('input', function () {
+                const index = this.closest('.product-row').dataset.index;
+                const jumlah = parseFloat(this.value) || 0;
 
+                if (this.name === 'jumlah[]') {
+                    selectedProducts[index].jumlah = jumlah;
+                } else {
+                    selectedProducts[index].diskon = parseFloat(this.value) || 0;
+                }
 
+                // Update subtotal
+                selectedProducts[index].subtotal =
+                    (selectedProducts[index].harga_jual * selectedProducts[index].jumlah) -
+                    selectedProducts[index].diskon;
 
-// Fungsi update total harga dan sesuaikan total dibayar jika status lunas
-function updateTotal() {
-    let totalSebelumDiskon = selectedProducts.reduce((sum, item) => sum + (item.harga_jual * item.jumlah), 0);
-    let total = selectedProducts.reduce((sum, item) => sum + item.subtotal, 0);
-
-    // Bulatkan ke 2 desimal
-    document.getElementById('total_sebelum_diskon').value = totalSebelumDiskon.toFixed(2);
-    document.getElementById('total').value = total.toFixed(2);
-
-    // Update total_dibayar jika status lunas
-    const status = document.querySelector('select[name="status"]').value;
-    if (status === 'lunas') {
-        document.getElementById('total_dibayar').value = total.toFixed(2);
+                updateTotal();
+            });
+        });
     }
-}
 
-document.addEventListener('DOMContentLoaded', function() {
-    function handleStatusChange() {
+
+
+    // Fungsi update total harga dan sesuaikan total dibayar jika status lunas
+    function updateTotal() {
+        let totalSebelumDiskon = selectedProducts.reduce((sum, item) => sum + (item.harga_jual * item.jumlah), 0);
+        let total = selectedProducts.reduce((sum, item) => sum + item.subtotal, 0);
+
+        // Bulatkan ke 2 desimal
+        document.getElementById('total_sebelum_diskon').value = totalSebelumDiskon.toFixed(2);
+        document.getElementById('total').value = total.toFixed(2);
+
+        // Update total_dibayar jika status lunas
         const status = document.querySelector('select[name="status"]').value;
-        const total = parseFloat(document.getElementById('total').value) || 0;
-        const totalDibayar = document.getElementById('total_dibayar');
-
         if (status === 'lunas') {
-            totalDibayar.value = total.toFixed(2);
-            totalDibayar.readOnly = true;
-        } else {
-            totalDibayar.readOnly = false;
+            document.getElementById('total_dibayar').value = total.toFixed(2);
         }
     }
 
-    // Event listener untuk perubahan status
-    document.querySelector('select[name="status"]').addEventListener('change', handleStatusChange);
+    document.addEventListener('DOMContentLoaded', function () {
+        function handleStatusChange() {
+            const status = document.querySelector('select[name="status"]').value;
+            const total = parseFloat(document.getElementById('total').value) || 0;
+            const totalDibayar = document.getElementById('total_dibayar');
 
-    // Panggil fungsi saat pertama kali load
-    handleStatusChange();
-});
+            if (status === 'lunas') {
+                totalDibayar.value = total.toFixed(2);
+                totalDibayar.readOnly = true;
+            } else {
+                totalDibayar.readOnly = false;
+            }
+        }
 
-function removeProduct(index) {
-    selectedProducts.splice(index, 1);
-    updateProductList();
-    updateTotal();
-}
- function disableSubmit(form) {
+        // Event listener untuk perubahan status
+        document.querySelector('select[name="status"]').addEventListener('change', handleStatusChange);
+
+        // Panggil fungsi saat pertama kali load
+        handleStatusChange();
+    });
+
+    function removeProduct(index) {
+        selectedProducts.splice(index, 1);
+        updateProductList();
+        updateTotal();
+    }
+    function disableSubmit(form) {
         const button = form.querySelector('button[type=submit]');
         const spinner = button.querySelector('.fa-spinner');
         const text = button.querySelector('.submit-text');

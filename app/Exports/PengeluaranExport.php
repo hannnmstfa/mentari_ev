@@ -7,8 +7,11 @@ use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Carbon\Carbon;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Events\AfterSheet;
 
-class PengeluaranExport implements FromCollection, WithHeadings, WithMapping
+class PengeluaranExport implements FromCollection, WithHeadings, WithMapping, WithEvents, ShouldAutoSize
 {
     protected $startDate;
     protected $endDate;
@@ -43,6 +46,35 @@ class PengeluaranExport implements FromCollection, WithHeadings, WithMapping
 
         return $query->get();
     }
+    public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class => function (AfterSheet $event) {
+
+                $lastRow = $event->sheet->getHighestRow();
+
+                $event->sheet->getStyle('A1:F1')->applyFromArray([
+                    'font' => [
+                        'bold' => true,
+                        'size' => 12,
+                    ]
+                ]);
+
+                $event->sheet->getStyle("A:F")
+                    ->applyFromArray([
+                        'alignment' => [
+                            'vertical' => 'center',
+                            'horizontal' => 'center',
+                        ],
+                    ]);
+
+                // Auto height
+                foreach ($event->sheet->getRowDimensions() as $row) {
+                    $row->setRowHeight(-1);
+                }
+            },
+        ];
+    }
 
     public function headings(): array
     {
@@ -66,8 +98,8 @@ class PengeluaranExport implements FromCollection, WithHeadings, WithMapping
             Carbon::parse($pengeluaran->created_at)->translatedFormat('d F Y'),
             $pengeluaran->deskripsi_pengeluaran,
             $pengeluaran->jumlah,
-            number_format($pengeluaran->nominal),
-            number_format($pengeluaran->total)
+            'Rp ' . number_format($pengeluaran->nominal, 0,'.',''),
+            'Rp ' . number_format($pengeluaran->total, 0,'.',''),
         ];
     }
 }

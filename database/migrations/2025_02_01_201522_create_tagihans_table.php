@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -14,10 +13,10 @@ return new class extends Migration
         Schema::create('tagihan', function (Blueprint $table) {
             $table->id();
             $table->foreignId('transaksi_jual_id')->constrained('transaksi_jual')->cascadeOnDelete();
-            $table->string('status');
+            $table->enum('status', ['lunas', 'belum lunas'])->default('belum lunas');
             $table->integer('tagihan');
-             $table->softDeletes();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

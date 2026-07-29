@@ -33,7 +33,7 @@ class ProdukAdd extends Command
 
         for ($i = 1; $i <= $jumlah; $i++) {
             $kodeProduk = $faker->randomElement(['SX', 'PL', 'ST', 'TR', 'TC']) . rand(0001, 9999);
-            $tgl_input = $faker->dateTimeBetween('-30 days','now');
+            $tgl_input = $faker->dateTimeBetween('-30 days', '+1 weeks');
             $cek = product::where('kode_barang', $kodeProduk)->exists();
             if ($cek) {
                 $this->error("Kode $kodeProduk sudah terdaftar...");
@@ -46,13 +46,14 @@ class ProdukAdd extends Command
                     'stok' => rand(1, 10),
                     'harga_beli' => rand(4000000, 10000000),
                     'harga_jual' => null,
-                    'created_at'=> $tgl_input,
-                    ]);
-                    barang_masuk::forceCreate([
-                        'product_id' => $produk->id,
-                        'jumlah' => $produk->stok,
-                        'harga_beli' => $produk->harga_beli,
-                        'created_at'=> $tgl_input,
+                    'created_at' => $tgl_input,
+                ]);
+                barang_masuk::forceCreate([
+                    'product_id' => $produk->id,
+                    'jumlah' => $produk->stok,
+                    'harga_beli' => $produk->harga_beli,
+                    'created_at' => $tgl_input,
+                    'updated_at' => $tgl_input,
                     'total_bayar' => $produk->stok * $produk->harga_beli,
                 ]);
                 $this->info('Kode ' . $kodeProduk . ' Berhasil ditambahkan...');

@@ -21,4 +21,7 @@ class sparepart extends Model
     {
         return $this->belongsTo(barang_masuk_sparepart::class);
     }
+    public function sparepart_service(){
+        return $this->belongsTo(SparepartService::class);
+    }
 }

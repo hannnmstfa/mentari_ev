@@ -36,12 +36,13 @@
 
     <!-- Page Content -->
     <!-- Alert Error -->
-    <main id="main-content" class=" min-h-full sm:ml-56  ">
+    <main id="main-content" class=" min-h-screen overflow-hidden sm:ml-56  ">
         @if ($errors->any())
-            <div class="alert alert-danger bg-emerald-500">
-                <ul>
+            <div class="alert alert-danger bg-red-300 p-3 mx-5 mb-5 rounded">
+                <p>Error List:</p>
+                <ul class=" ms-5">
                     @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
+                        <li class="list-disc text-red-600 text-xs font-semibold">{{ $error }}<li>
                     @endforeach
                 </ul>
             </div>

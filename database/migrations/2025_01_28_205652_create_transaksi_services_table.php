@@ -13,11 +13,8 @@ return new class extends Migration
     {
         Schema::create('transaksi_service', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('sparepart_id')->constrained('sparepart')->cascadeOnDelete();
             $table->foreignId('customer_service_id')->constrained('customer_service')->cascadeOnDelete();
-            $table->integer('jumlah');
-            $table->integer('diskon')->default(0);
-            $table->integer('subtotal');
+            $table->integer('total_harga')->default(0);
             $table->integer('biaya_service');
             $table->string('metode_pembayaran');
             $table->timestamps();

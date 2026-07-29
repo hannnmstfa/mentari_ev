@@ -73,10 +73,10 @@
     <section class="h-max p-6 bg-white dark:bg-gray-900 rounded-lg shadow-md">
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-yellow-400 font-black text-3xl">Tambahkan Transaksi Service</h1>
-            <a href="{{ route('transaksi_jual.index') }}"
+            <!-- <a href="{{ route('transaksi_jual.index') }}"
                 class="text-gray-100 bg-yellow-400 rounded-md font-semibold px-4 py-2 hover:bg-blue-800">
                 Back
-            </a>
+            </a> -->
         </div>
         <hr class="border-blue-300 mb-6">
         <button data-modal-target="crud-modal" data-modal-toggle="crud-modal"

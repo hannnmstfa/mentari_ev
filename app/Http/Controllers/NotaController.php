@@ -21,10 +21,10 @@ class NotaController extends Controller
         }
 
         // Ambil transaksi terkait dengan pembeli
-        $transaksi = transaksi_jual::where('pembeli_id', $pembeli->id)->get();
+        $transaksi = transaksi_jual::with('transaksi_jual_items.product')->where('pembeli_id', $pembeli->id)->first();
 
         // Pastikan ada transaksi
-        if ($transaksi->isEmpty()) {
+        if (!$transaksi) {
             abort(404, "Transaksi tidak ditemukan");
         }
 

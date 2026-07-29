@@ -18,66 +18,17 @@ class PemasukanController extends Controller
 {
     public function index(Request $request)
     {
-        // Ambil query pencarian dari request
-        $search = $request->input('search');
-        $startDate = $request->input('start_date');
-        $endDate = $request->input('end_date');
-
-        // Query data dengan filter pencarian
-          $query = Pemasukan::with(['transaksi_jual.product', 'transaksi_jual.pembeli'])
-            ->join('transaksi_jual', 'pemasukan.transaksi_jual_id', '=', 'transaksi_jual.id')
-            ->join('pembeli', 'transaksi_jual.pembeli_id', '=', 'pembeli.id')
-            ->orderBy('pembeli.no_pembelian', 'asc') // Urutkan dari nomor terkecil
-            ->select('pemasukan.*'); // penting agar tidak bentrok dengan kolom join
-
-
-        if ($search) {
-            // Pecah kata kunci pencarian menjadi array
-            $keywords = explode(' ', $search);
-
-            $query->where(function ($q) use ($keywords) {
-                foreach ($keywords as $keyword) {
-                    $q->where(function ($subQuery) use ($keyword) {
-                        $subQuery->whereHas('transaksi_jual.pembeli', function ($q) use ($keyword) {
-                            $q->where('nama_pembeli', 'like', '%' . $keyword . '%');
-                        })->orWhereHas('transaksi_jual.product', function ($q) use ($keyword) {
-                            $q->where('nama', 'like', '%' . $keyword . '%');
-                        });
-                    });
-                }
-            });
-        }
-
-        // Filter berdasarkan rentang tanggal jika ada
-        if ($startDate && $endDate) {
-            $query->whereBetween(DB::raw('DATE(updated_at)'), [$startDate, $endDate]);
-        } elseif ($startDate) {
-            $query->whereDate('updated_at', '>=', $startDate);
-        } elseif ($endDate) {
-            $query->whereDate('updated_at', '<=', $endDate);
-        }
-
-        // Paginate hasil query (15 item per halaman)
-        $pemasukan = $query->paginate(perPage: 15)->appends([
-            'search' => $search,
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-        ]);
-        $bulan = $request->bulan ?? date("Y-m");
-
-        $history_transaksi = Pemasukan::onlyTrashed()->where("created_at", "LIKE", $bulan . '%')->orderBy('created_at', 'asc')->get();
-        // dd($history_transaksi);
         // Kirim data ke view
-        return view("pemasukan.index", compact("pemasukan", "search", "startDate", "endDate", "history_transaksi", "bulan"));
+        return view("pemasukan.index");
     }
     public function export(Request $request)
     {
+        // dd($request->all());
         $startDate = $request->input('start_date');
         $endDate = $request->input('end_date');
-        $search = $request->input('search');
 
         return Excel::download(
-            new PemasukanExport($startDate, $endDate, $search),
+            new PemasukanExport($startDate, $endDate),
             'pemasukan-' . now()->format('Y-m-d') . '.xlsx'
         );
     }
@@ -85,20 +36,16 @@ class PemasukanController extends Controller
     {
 
         // Cari data pemasukan berdasarkan ID
-        $pemasukan = Pemasukan::find($id);
-        $product = product::where('id', $pemasukan->transaksi_jual->product_id)->first();
-        // dd($product);
-        $product->stok += $pemasukan->transaksi_jual->jumlah;
-        $product->save();
-        // Jika data tidak ditemukan, kembalikan pesan error
-        if (!$pemasukan) {
-            return redirect()->route('pemasukan.index')
-                ->with('error', 'Data pemasukan tidak ditemukan.');
+        $pemasukan = Pemasukan::with(['transaksi_jual.pembeli', 'transaksi_jual.transaksi_jual_items'])->findOrFail($id);
+        $tagihan = tagihan::where('transaksi_jual_id', $pemasukan->transaksi_jual_id)->first();
+        foreach ($pemasukan->transaksi_jual->transaksi_jual_items as $product) {
+            // dd($product);
+            $product->product->stok += $product->jumlah;
+            $product->product->save();
         }
-        transaksi_jual::where('id', $pemasukan->transaksi_jual_id)->delete();
-        // Hapus data pemasukan
-        Pembeli::where('id', $pemasukan->transaksi_jual->pembeli_id)->delete();
-        tagihan::where('transaksi_jual_id',$pemasukan->transaksi_jual_id)->delete();
+        $pemasukan->transaksi_jual->pembeli->delete();
+        $pemasukan->transaksi_jual->delete();
+        $tagihan->delete();
         $pemasukan->delete();
 
         // Redirect ke halaman index dengan pesan sukses

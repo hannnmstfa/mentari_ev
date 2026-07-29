@@ -17,7 +17,7 @@ class Pemasukan extends Model
     ];
     public function transaksi_jual()
     {
-        return $this->belongsTo(transaksi_jual::class)->withTrashed();
+        return $this->belongsTo(transaksi_jual::class, 'transaksi_jual_id')->withTrashed();
     }
     public function pembeli()
     {

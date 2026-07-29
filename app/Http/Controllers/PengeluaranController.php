@@ -16,40 +16,7 @@ class PengeluaranController extends Controller
 
     public function index(Request $request)
     {
-        // Ambil query pencarian dari request
-        $search = $request->input('search');
-        $startDate = $request->input('start_date');
-        $endDate = $request->input('end_date');
-
-        // Query data dengan filter pencarian
-        $query = Pengeluaran::query();
-
-        if ($search) {
-            $query->where('deskripsi_pengeluaran', 'like', '%' . $search . '%')
-                ->orWhere('jumlah', 'like', '%' . $search . '%')
-                ->orWhere('nominal', 'like', '%' . $search . '%');
-        }
-
-        // Filter berdasarkan rentang tanggal jika ada
-        if ($startDate && $endDate) {
-            $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-        } elseif ($startDate) {
-            $query->whereDate('created_at', '>=', $startDate);
-        } elseif ($endDate) {
-            $query->whereDate('created_at', '<=', $endDate);
-        }
-
-        // Paginate hasil query (15 item per halaman)
-        $pengeluaran = $query->paginate(15)->appends([
-            'search' => $search,
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-        ]);
-        $bulan = $request->bulan ?? date("Y-m");
-
-        $history_pengeluaran = pengeluaran::onlyTrashed()->where("updated_at", "LIKE", $bulan . '%')->orderBy('updated_at', 'asc')->get();
-        // Kirim data ke view
-        return view("pengeluaran.index", compact("pengeluaran", "search", "startDate", "endDate", "history_pengeluaran", "bulan"));
+        return view("pengeluaran.index");
     }
 
 

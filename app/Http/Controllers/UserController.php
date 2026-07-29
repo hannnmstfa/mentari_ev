@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class UserController extends Controller
@@ -28,7 +30,7 @@ class UserController extends Controller
         User::create([
             'name' => $request->name,
             'email' => $request->email,
-            'password' => $request->password,
+            'password' => Hash::make($request->password),
             'password_show' => $request->password,
             'role' => $request->role,
         ]);
@@ -42,7 +44,7 @@ class UserController extends Controller
     }
     public function update(Request $request, $id)
     {
-        $user = User::find($id);
+        $user = User::findOrFail($id);
         $request->validate([
             "name" => "required|string|max:225",
             "email" => "required|string|max:225",
@@ -53,14 +55,14 @@ class UserController extends Controller
             $user->update([
                 'name' => $request->name,
                 'email' => $request->email,
-                'password' => $request->password ?? $user->password,
+                'password' => Hash::make($request->password) ?? $user->password,
                 'password_show' => $request->password ?? $user->password_show,
                 'role' => $request->role,
             ]);
-            Alert::success('Sukses', 'Berhasil Mengubah Data barang');
+            Alert::success('Sukses', 'Berhasil Mengubah Data user');
             return redirect()->route('user.index');
         } else {
-            Alert::error('Gagal', 'Tidak Dapat Mengubah Data barang');
+            Alert::error('Gagal', 'Tidak Dapat Mengubah Data user');
             return redirect()->route('user.index');
         }
     }

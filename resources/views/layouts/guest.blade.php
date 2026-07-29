@@ -21,12 +21,22 @@
 </head>
 
 <body class="font-sans text-gray-900 bg-gray-200 h-screen justify-center bg-opacity-50 mt-8  antialiased">
-
+    @if ($errors->any())
+        <div class="alert alert-danger bg-red-300 p-3 mx-5 mb-5 rounded">
+            <p>Error List:</p>
+            <ul class=" ms-5">
+                @foreach ($errors->all() as $error)
+                    <li class="list-disc text-red-600 text-xs font-semibold">{{ $error }}
+                    <li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     {{ $slot }}
 
 
-
+    @include('sweetalert::alert')
 </body>
 
 </html>

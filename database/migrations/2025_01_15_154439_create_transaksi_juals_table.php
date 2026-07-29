@@ -13,11 +13,8 @@ return new class extends Migration
     {
         Schema::create('transaksi_jual', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('product_id')->constrained('product')->cascadeOnDelete();
             $table->foreignId('pembeli_id')->constrained('pembeli')->cascadeOnDelete(); // Relasi ke tabel pembeli
-            $table->integer('jumlah');
-            $table->integer('diskon')->default(0);
-            $table->integer('subtotal');
+            $table->integer('total_harga')->default(0);
             $table->string('metode_pembayaran'); // Menyimpan metode pembayaran (e.g., kredit, tunai)
             $table->string('status')->default('belum_lunas'); // Status pembayaran (e.g., belum_lunas, lunas)
             $table->timestamps();

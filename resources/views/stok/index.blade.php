@@ -39,20 +39,20 @@
             class="hidden w-full text-sm rounded-lg shadow text-center rtl:text-right text-gray-500 dark:text-gray-400">
             <thead class="text-xs text-gray-700 uppercase bg-gray-200 dark:bg-gray-700 dark:text-gray-400">
                 <tr>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">No</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Kode Barang</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Nama</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Warna</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Gambar</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Stok</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Harga Beli</th>
-                    <th scope="col" class="px-6 py-3 bg-gray-200 text-center">Harga Jual</th>
-                    <th scope="col" class="px-2 py-3 bg-gray-200 text-center">Action</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">No</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Kode Barang</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Nama</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Warna</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Gambar</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Stok</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Harga Beli</th>
+                    <th scope="col" class="px-6 py-3 bg-yellow-100 text-center">Harga Jual</th>
+                    <th scope="col" class="px-2 py-3 bg-yellow-100 text-center">Action</th>
                 </tr>
             </thead>
             <tbody id="tbody">
                 @foreach ($stok as $index => $item)
-                    <tr class="bg-white border-b text-center dark:bg-gray-800 dark:border-gray-700">
+                    <tr class="odd:bg-white even:bg-green-100 border-b text-center dark:bg-gray-800 dark:border-gray-700">
                         <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
                             {{ $loop->iteration }}
                         </th>

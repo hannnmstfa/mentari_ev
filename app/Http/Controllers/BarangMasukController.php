@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class BarangMasukController extends Controller
 {
-       public function index(Request $request)
+    public function index(Request $request)
     {
         return view("barang_masuk.index");
     }
@@ -83,7 +83,8 @@ class BarangMasukController extends Controller
                 'harga_beli' => $request->harga_beli,
                 'total_bayar' => $totalbyr,
             ]);
-        };
+        }
+        ;
         Alert::success('Berhasil', 'Berhasil Menambahkan Daftar Barang');
         return redirect()->route('barang_masuk.index');
     }
@@ -96,66 +97,71 @@ class BarangMasukController extends Controller
         return view('barang_masuk.edit', compact('barang_masuk'));
     }
     public function update(Request $request, $id)
-{
-    $request->validate([
-        "kode_barang" => "required|string|max:225",
-        "nama" => "required|string|max:225", 
-        "warna" => "required|string|max:225",
-        "gambar" => "nullable|file|mimes:jpg,jpeg,png,webp,svg",
-        "jumlah" => "required|int|min:1",
-        "harga_beli" => "required|int|min:1",
-    ]);
+    {
+        // dd($request->all());
+        $request->validate([
+            "kode_barang" => "required|string|max:225",
+            "nama" => "required|string|max:225",
+            "warna" => "required|string|max:225",
+            "gambar" => "nullable|file|mimes:jpg,jpeg,png,webp,svg",
+            "jumlah" => "required|int|min:1",
+            "harga_beli" => "required|int|min:1",
+        ]);
 
-    $barang_masuk = barang_masuk::findOrFail($id);
-    $product = product::find($barang_masuk->product_id);
+        $barang_masuk = barang_masuk::findOrFail($id);
+        $product = product::find($barang_masuk->product_id);
 
-    if (!$product) {
-        Alert::error('Gagal', 'Produk terkait tidak ditemukan');
+        if (!$product) {
+            Alert::error('Gagal', 'Produk terkait tidak ditemukan');
+            return redirect()->route('barang_masuk.index');
+        }
+
+        // Handle image upload
+        $gambar = $product->gambar;
+        if ($request->hasFile('gambar')) {
+            // Delete old image if exists
+            if ($product->gambar !== null && file_exists(public_path('/storage/img/' . $product->gambar))) {
+                unlink(public_path('/storage/img/' . $product->gambar));
+            }
+
+            $nama = str_replace(' ', '_', $request->nama);
+            $warna = str_replace(' ', '_', $request->warna);
+            $ekstensi1 = $request->file('gambar')->getClientOriginalExtension();
+            $gambar = 'gambar-' . $nama . '-' . $warna . '.' . $ekstensi1;
+            $request->file('gambar')->move(public_path('/storage/img/'), $gambar);
+        }
+
+        // Update product data - stok diupdate sesuai jumlah baru
+        $selisih = $request->jumlah - $barang_masuk->jumlah;
+        $product->update([
+            'kode_barang' => $request->kode_barang,
+            'nama' => $request->nama,
+            'warna' => $request->warna,
+            'gambar' => $gambar,
+            'stok' => $product->stok += $selisih,
+            'harga_beli' => $request->harga_beli,
+        ]);
+
+        // Update barang_masuk data
+        $totalbyr = $request->jumlah * $request->harga_beli;
+        $barang_masuk->update([
+            'jumlah' => $request->jumlah,
+            'harga_beli' => $request->harga_beli,
+            'total_bayar' => $totalbyr,
+            'updated_at' => now(),
+        ]);
+
+        Alert::success('Sukses', 'Berhasil Mengubah Data barang');
         return redirect()->route('barang_masuk.index');
     }
 
-    // Handle image upload
-    $gambar = $product->gambar;
-    if ($request->hasFile('gambar')) {
-        // Delete old image if exists
-        if ($product->gambar !== null && file_exists(public_path('/storage/img/' . $product->gambar))) {
-            unlink(public_path('/storage/img/' . $product->gambar));
-        }
-        
-        $nama = str_replace(' ', '_', $request->nama);
-        $warna = str_replace(' ', '_', $request->warna);
-        $ekstensi1 = $request->file('gambar')->getClientOriginalExtension();
-        $gambar = 'gambar-' . $nama . '-' . $warna . '.' . $ekstensi1;
-        $request->file('gambar')->move(public_path('/storage/img/'), $gambar);
-    }
 
-    // Update product data - stok diupdate sesuai jumlah baru
-    $product->update([
-        'kode_barang' => $request->kode_barang,
-        'nama' => $request->nama,
-        'warna' => $request->warna,
-        'gambar' => $gambar,
-        'stok' => $request->jumlah, // Langsung update stok sesuai input jumlah
-        'harga_beli' => $request->harga_beli,
-    ]);
-
-    // Update barang_masuk data
-    $totalbyr = $request->jumlah * $request->harga_beli;
-    $barang_masuk->update([
-        'jumlah' => $request->jumlah,
-        'harga_beli' => $request->harga_beli,
-        'total_bayar' => $totalbyr,
-        'updated_at' => now(),
-    ]);
-
-    Alert::success('Sukses', 'Berhasil Mengubah Data barang');
-    return redirect()->route('barang_masuk.index');
-}
-
-
-    public function destroy($id)
+    public function destroy(string $id)
     {
-        $barang_masuk = barang_masuk::findOrFail($id);
+        $barang_masuk = barang_masuk::with('product')->findOrFail($id);
+        $barang_masuk->product->update([
+            'stok' => $barang_masuk->product->stok -= $barang_masuk->jumlah,
+        ]);
         // Hapus data dari database
         $barang_masuk->delete();
         // Tampilkan notifikasi sukses

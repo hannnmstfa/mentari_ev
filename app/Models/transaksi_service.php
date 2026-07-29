@@ -10,22 +10,21 @@ class transaksi_service extends Model
     use SoftDeletes;
     protected $table = "transaksi_service";
     protected $fillable = [
-        "sparepart_id",
         "customer_service_id",
-        "jumlah",
-        "diskon",
-        "subtotal",
+        "total_harga",
         "biaya_service",
         "metode_pembayaran",
-        "status",
     ];
-    public function sparepart()
-    {
-        return $this->belongsTo(sparepart::class);
-    }
-    public function pemasukan_service()
-    {
-        return $this->belongsTo(pemasukan_service::class);
+    // public function sparepart()
+    // {
+    //     return $this->belongsTo(sparepart::class);
+    // }
+    // public function pemasukan_service()
+    // {
+    //     return $this->belongsTo(pemasukan_service::class);
+    // }
+    public function sparepart_service(){
+        return $this->hasMany(SparepartService::class);
     }
 
     public function customer_service()
