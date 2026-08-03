@@ -17,6 +17,7 @@ class customer_service extends Model
         "keterangan",
         "total_dibayar",
     ];
+    // public $timestamps = false;
     public function transaksi_service()
     {
         return $this->belongsTo(transaksi_service::class);

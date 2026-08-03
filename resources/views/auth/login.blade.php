@@ -8,9 +8,9 @@
                 <h1 class="text-center font-bold text-xl">LOGIN</h1>
                 <h1
                 class="text-xl font-bold text-center leading-tight tracking-tight text-yellow-400 md:text-2xl dark:text-white">
-                MENTARI
+                {{ explode(' ', config('app.name'))[0] }}
                 <span class="text-green-700">
-                    EV
+                    {{ explode(' ', config('app.name'))[1] }}
                 </span>
                 
             </h1>

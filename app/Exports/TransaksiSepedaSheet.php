@@ -4,20 +4,32 @@ namespace App\Exports;
 
 use App\Models\transaksi_jual;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithTitle;
+use Maatwebsite\Excel\Events\AfterSheet;
 
-class TransaksiSepedaSheet implements FromCollection, WithHeadings, WithMapping, WithTitle
+class TransaksiSepedaSheet implements
+    FromCollection,
+    WithHeadings,
+    WithMapping,
+    WithEvents,
+    ShouldAutoSize,
+    WithTitle
 {
     protected $startDate;
     protected $endDate;
+
+    protected $totalLaba = 0;
 
     public function __construct($startDate, $endDate)
     {
         $this->startDate = $startDate;
         $this->endDate = $endDate;
     }
+
     public function title(): string
     {
         return 'Laporan Penjualan Sepeda';
@@ -25,43 +37,56 @@ class TransaksiSepedaSheet implements FromCollection, WithHeadings, WithMapping,
 
     public function collection()
     {
-        $transaksi = transaksi_jual::with('product')
+        $transaksi = transaksi_jual::with([
+            'transaksi_jual_items.product',
+            'pembeli'
+        ])
             ->where('status', 'lunas')
-            ->whereDate('updated_at', '>=', $this->startDate)
-            ->whereDate('updated_at', '<=', $this->endDate)
-            ->get()
-            ->map(function ($item) {
-                return [
-                    'Tanggal' => $item->updated_at->format('d M Y'),
-                    'Nama Pembeli'=> $item->pembeli->nama_pembeli,
-                    'Nama Produk' => $item->product->nama,
-                    'Jumlah' => $item->jumlah,
-                    'Harga Jual' => $item->product->harga_jual,
-                    'Harga Beli' => $item->product->harga_beli,
-                    'SubHarga' => $item->jumlah * $item->product->harga_jual,
-                    'Diskon' => $item->diskon,
-                    'Total Bayar' => $item->subtotal,
-                    'Laba' => $item->subtotal - ($item->product->harga_beli * $item->jumlah),
-                ];
-            });
+            ->whereBetween('created_at', [
+                $this->startDate,
+                $this->endDate
+            ])
+            ->get();
 
-        $totalLaba = $transaksi->sum('Laba');
+        $data = collect();
 
-        $transaksiArray = $transaksi->toArray();
-        $transaksiArray[] = [
-            'Tanggal' => '',
-            'Nama Pembeli'=> '',
-            'Nama Produk' => '',
-            'Jumlah' => '',
-            'Harga Jual' => '',
-            'Harga Beli' => '',
-            'SubHarga' => '',
-            'Diskon' => '',
-            'Total Bayar' => 'Total Laba Sepeda',
-            'Laba' => $totalLaba,
-        ];
+        foreach ($transaksi as $trx) {
 
-        return collect($transaksiArray);
+            foreach ($trx->transaksi_jual_items as $item) {
+
+                $hargaJual = $item->harga ?? 0;
+                $hargaBeli = $item->product->harga_beli ?? 0;
+                $jumlah = $item->jumlah ?? 0;
+                $diskon = $item->diskon ?? 0;
+
+                // Subtotal harga jual
+                $subHarga = $hargaJual * $jumlah;
+
+                // Total bayar setelah diskon
+                $totalBayar = $subHarga - $diskon;
+
+                // Laba
+                $laba = (($hargaJual - $hargaBeli) * $jumlah) - $diskon;
+
+                $this->totalLaba += $laba;
+
+                $data->push([
+                    'tanggal' => $trx->created_at,
+                    'no_pembelian' => $trx->pembeli->no_pembelian ?? '-',
+                    'nama_pembeli' => $trx->pembeli->nama_pembeli ?? '-',
+                    'nama_produk' => $item->product->nama ?? '-',
+                    'jumlah' => $jumlah,
+                    'harga_jual' => $hargaJual,
+                    'harga_beli' => $hargaBeli,
+                    'subharga' => $subHarga,
+                    'diskon' => $diskon,
+                    'total_bayar' => $totalBayar,
+                    'laba' => $laba,
+                ]);
+            }
+        }
+
+        return $data;
     }
 
     public function headings(): array
@@ -69,6 +94,7 @@ class TransaksiSepedaSheet implements FromCollection, WithHeadings, WithMapping,
         return [
             'No',
             'Tanggal',
+            'No Pembelian',
             'Nama Pembeli',
             'Nama Produk',
             'Jumlah',
@@ -85,36 +111,85 @@ class TransaksiSepedaSheet implements FromCollection, WithHeadings, WithMapping,
     {
         static $index = 0;
 
-        if (isset($row['Total Bayar']) && $row['Total Bayar'] === 'Total Laba Sepeda') {
-            return [
-                '',
-                '',
-                '',
-                '',
-                '',
-                '',
-                '',
-                '',
-                '',
-                $row['Total Bayar'],
-                number_format($row['Laba']),
-            ];
-        }
-
         $index++;
+
         return [
             $index,
-            $row['Tanggal'],
-            $row['Nama Pembeli'],
-            $row['Nama Produk'],
-            $row['Jumlah'],
-            number_format($row['Harga Jual']),
-            number_format($row['Harga Beli']),
-            number_format($row['SubHarga']),
-            number_format($row['Diskon']),
-            number_format($row['Total Bayar']),
-            number_format($row['Laba']),
+            $row['tanggal']
+                ? $row['tanggal']->format('d-m-Y')
+                : '',
+            $row['no_pembelian'],
+            $row['nama_pembeli'],
+            $row['nama_produk'],
+            $row['jumlah'],
+            'Rp' . number_format($row['harga_jual'], 0, ',', '.'),
+            'Rp' . number_format($row['harga_beli'], 0, ',', '.'),
+            'Rp' . number_format($row['subharga'], 0, ',', '.'),
+            'Rp' . number_format($row['diskon'], 0, ',', '.'),
+            'Rp' . number_format($row['total_bayar'], 0, ',', '.'),
+            'Rp' . number_format($row['laba'], 0, ',', '.'),
         ];
     }
-    
+
+    public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class => function (AfterSheet $event) {
+
+                $sheet = $event->sheet;
+
+                // Header
+                $sheet->getStyle('A1:L1')->applyFromArray([
+                    'font' => [
+                        'bold' => true,
+                        'size' => 12,
+                    ],
+                    'alignment' => [
+                        'vertical' => 'center',
+                        'horizontal' => 'center',
+                    ],
+                ]);
+
+                // Semua data rata tengah
+                $sheet->getStyle('A:L')->applyFromArray([
+                    'alignment' => [
+                        'vertical' => 'center',
+                        'horizontal' => 'center',
+                    ],
+                ]);
+
+                // Cari baris terakhir
+                $highestRow = $sheet->getHighestRow();
+
+                // Tambahkan total laba
+                $totalRow = $highestRow + 1;
+
+                $sheet->setCellValue(
+                    "K{$totalRow}",
+                    'Total Laba Sepeda'
+                );
+
+                $sheet->setCellValue(
+                    "L{$totalRow}",
+                    number_format($this->totalLaba, 0, ',', '.')
+                );
+
+                $sheet->getStyle("K{$totalRow}:L{$totalRow}")
+                    ->applyFromArray([
+                        'font' => [
+                            'bold' => true,
+                        ],
+                        'alignment' => [
+                            'vertical' => 'center',
+                            'horizontal' => 'center',
+                        ],
+                    ]);
+
+                // Auto height
+                foreach ($sheet->getRowDimensions() as $row) {
+                    $row->setRowHeight(-1);
+                }
+            },
+        ];
+    }
 }

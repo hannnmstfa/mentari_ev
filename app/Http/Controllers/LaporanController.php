@@ -33,36 +33,37 @@ class LaporanController extends Controller
         }
 
         // Get pemasukan from services (service dan sparepart)
-        $serviceIncomes = customer_service::whereDate('updated_at', '>=', $start_date)
-            ->whereDate('updated_at', '<=', $end_date)
-            ->selectRaw('DATE(updated_at) as date, SUM(total_dibayar) as total')
+        $serviceIncomes = customer_service::whereDate('created_at', '>=', $start_date)
+            ->whereDate('created_at', '<=', $end_date)
+            ->selectRaw('DATE(created_at) as date, SUM(total_dibayar) as total')
             ->groupBy('date')
             ->pluck('total', 'date');
 
         // Get pemasukan dari penjualan sepeda
-        $salesIncomes = Pemasukan::whereDate('updated_at', '>=', $start_date)
-            ->whereDate('updated_at', '<=', $end_date)
-            ->selectRaw('DATE(updated_at) as date, SUM(jumlah) as total')
+        $salesIncomes = Pemasukan::whereDate('created_at', '>=', $start_date)
+            ->whereDate('created_at', '<=', $end_date)
+            ->selectRaw('DATE(created_at) as date, SUM(jumlah) as total')
             ->groupBy('date')
             ->pluck('total', 'date');
 
         // Get pengeluaran
-        $expenses = pengeluaran::whereDate('updated_at', '>=', $start_date)
-            ->whereDate('updated_at', '<=', $end_date)
-            ->selectRaw('DATE(updated_at) as date, SUM(total) as total')
+        $expenses = pengeluaran::whereDate('created_at', '>=', $start_date)
+            ->whereDate('created_at', '<=', $end_date)
+            ->selectRaw('DATE(created_at) as date, SUM(total) as total')
             ->groupBy('date')
             ->pluck('total', 'date');
 
         // Get pembelian (tetap dihitung untuk pendapatan)
-        $materialPurchases = barang_masuk::whereDate('updated_at', '>=', $start_date)
-            ->whereDate('updated_at', '<=', $end_date)
-            ->selectRaw('DATE(updated_at) as date, SUM(total_bayar) as total')
+        $materialPurchases = barang_masuk::whereDate('created_at', '>=', $start_date)
+            ->whereDate('created_at', '<=', $end_date)
+            ->selectRaw('DATE(created_at) as date, SUM(total_bayar) as total')
             ->groupBy('date')
             ->pluck('total', 'date');
+        
 
-        $sparepartPurchases = barang_masuk_sparepart::whereDate('updated_at', '>=', $start_date)
-            ->whereDate('updated_at', '<=', $end_date)
-            ->selectRaw('DATE(updated_at) as date, SUM(total_bayar) as total')
+        $sparepartPurchases = barang_masuk_sparepart::whereDate('created_at', '>=', $start_date)
+            ->whereDate('created_at', '<=', $end_date)
+            ->selectRaw('DATE(created_at) as date, SUM(total_bayar) as total')
             ->groupBy('date')
             ->pluck('total', 'date');
 

@@ -15,7 +15,7 @@ class pengeluaran extends Model
         "nominal",
         "total",
     ];
-    public $timestamps = true;
+    // public $timestamps = false;
     public function getFormattedUpdatedAtAttribute()
     {
         return $this->updated_at->format('d-m-Y'); // Format: YYYY-MM-DD

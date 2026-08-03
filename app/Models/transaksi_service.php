@@ -14,7 +14,9 @@ class transaksi_service extends Model
         "total_harga",
         "biaya_service",
         "metode_pembayaran",
+        "is_sparepart",
     ];
+    // public $timestamps = false;
     // public function sparepart()
     // {
     //     return $this->belongsTo(sparepart::class);
@@ -30,5 +32,10 @@ class transaksi_service extends Model
     public function customer_service()
     {
         return $this->belongsTo(customer_service::class)->withTrashed();
+    }
+    public function getLabaAttribute(){
+        return $this->sparepart_service->sum(function ($item){
+            return $item->subtotal - ($item->sparepart->harga_beli_sparepart * $item->jumlah);
+        });
     }
 }

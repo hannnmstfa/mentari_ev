@@ -14,8 +14,9 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
 use Carbon\Carbon;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 
-class LaporanExport implements FromCollection, WithHeadings, WithMapping, WithTitle
+class LaporanExport implements FromCollection, WithHeadings, WithMapping, WithEvents, ShouldAutoSize, WithTitle
 {
     protected $startDate;
     protected $endDate;
@@ -111,6 +112,36 @@ class LaporanExport implements FromCollection, WithHeadings, WithMapping, WithTi
         ];
     }
 
+    public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class => function (AfterSheet $event) {
+
+                $event->sheet->getStyle('A1:F1')->applyFromArray([
+                    'font' => [
+                        'bold' => true,
+                        'size' => 12,
+                    ],
+                    'alignment' => [
+                        'vertical' => 'center',
+                        'horizontal' => 'center'
+                    ]
+                ]);
+                $event->sheet->getStyle('A:F')->applyFromArray([
+                    'alignment' => [
+                        'vertical' => 'center',
+                        'horizontal' => 'center'
+                    ]
+                ]);
+
+                // Auto height
+                foreach ($event->sheet->getRowDimensions() as $row) {
+                    $row->setRowHeight(-1);
+                }
+            },
+        ];
+    }
+
     public function map($row): array
     {
         static $index = 0;
@@ -118,10 +149,10 @@ class LaporanExport implements FromCollection, WithHeadings, WithMapping, WithTi
         if ($row['date'] === 'total') {
             return [
                 '',
+                '',
+                '',
+                '',
                 'TOTAL PENDAPATAN',
-                '',
-                '',
-                '',
                 number_format($row['pendapatan'])
             ];
         }

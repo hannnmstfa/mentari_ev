@@ -98,7 +98,7 @@
         <a href="{{ route('pemasukan.export', [
     'start_date' => $start_date,
     'end_date' => $end_date,
-]) }}" class="text-gray-100 bg-green-600 rounded-md mb-5 font-semibold text-xs flex w-max justify-center gap-2 px-3  py-2.5">
+]) }}" class="text-gray-100 bg-green-600 hover:opacity-80 rounded-md mb-5 font-semibold text-xs flex w-max justify-center gap-2 px-3  py-2.5">
             <svg class="w-4 h-4 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                 fill="none" viewBox="0 0 24 24">
                 <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -149,7 +149,7 @@
                     <tr class="odd:bg-white even:bg-green-100 border-b text-center dark:bg-gray-800 dark:border-gray-700">
                         <td class="px-3 ">{{ $loop->iteration }}</td>
                         <td class=" text-nowrap">
-                            {{ \Carbon\Carbon::parse($item->updated_at)->isoFormat('ddd, DD MMM YYYY') }}
+                            {{ \Carbon\Carbon::parse($item->created_at)->isoFormat('ddd, DD MMM YYYY') }}
                         </td>
                         <td class="">{{ $item->transaksi_jual->pembeli->no_pembelian }}</td>
                         <td class="">{{ $item->transaksi_jual->pembeli->nama_pembeli }}</td>

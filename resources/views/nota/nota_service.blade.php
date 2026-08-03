@@ -110,12 +110,14 @@
             <tr>
                 <!-- Kolom Pertama: Logo -->
                 <td
-                    style="width: 30%;  text-align:left; vertical-align: top;border:0px;  padding: 0px; border-collapse:collapse">
+                    style="width: 30%;  text-align:center; vertical-align: top;border:1px;  padding: 0px; border-collapse:collapse">
                     <div class="logo">
-                        <img src="{{public_path('./image/logo.jpg')}}" alt="Logo" style="width: 200px; height: auto;">
-                        <p>JL.KUDUS-PURWODADI KALIREJO,</p>
-                        <p>UNDAAN,KUDUS HP, 089699906669</p>
-                        <p>IG:RajaEV Tiktok:Raja Ev FB:Raja Ev</p>
+                        <img src="{{public_path('/assets/logo.jpeg')}}" alt="Logo" style="width: 150px; height: 120px;">
+                        <div style="text-align: center;">
+                            <p style="text-align: center;">JL KUDUS PURWODADI UNDAAN LOR</p>
+                            <p style="text-align: center;">UNDAAN, KUDUS - HP: 081541414188</p>
+                            <!-- <p style="text-align: center;">IG:RajaEV Tiktok:Raja Ev FB:Raja Ev</p> -->
+                        </div>
                     </div>
                 </td>
 

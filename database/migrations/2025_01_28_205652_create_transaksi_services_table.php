@@ -17,6 +17,7 @@ return new class extends Migration
             $table->integer('total_harga')->default(0);
             $table->integer('biaya_service');
             $table->string('metode_pembayaran');
+            $table->boolean('is_sparepart')->default(false);
             $table->timestamps();
             $table->softDeletes();
         });

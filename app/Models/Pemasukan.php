@@ -15,6 +15,7 @@ class Pemasukan extends Model
         "jumlah"
 
     ];
+    // public $timestamps = false;
     public function transaksi_jual()
     {
         return $this->belongsTo(transaksi_jual::class, 'transaksi_jual_id')->withTrashed();

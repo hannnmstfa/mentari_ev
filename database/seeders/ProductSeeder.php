@@ -13,6 +13,6 @@ class ProductSeeder extends Seeder
      */
     public function run(): void
     {
-        product::factory(1000)->create();
+        // product::factory(1000)->create();
     }
 }

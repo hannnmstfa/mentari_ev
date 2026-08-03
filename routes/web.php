@@ -57,9 +57,6 @@ Route::middleware('auth')->group(function () {
 
     // Route untuk halaman cetak service
     Route::get('/nota/cetak/service/{no_service}', [CetakController::class, 'cetakService'])->name('nota.cetak.service');
-    Route::get('/laporan/export', [LaporanController::class, 'export'])->name('laporan.export');
-    Route::get('/laporan-penjualan', [LaporanPenjualanController::class, 'index'])->name('laporan-penjualan.index');
-    Route::get('/laporan-penjualan/export', [LaporanPenjualanController::class, 'export'])->name('laporan-penjualan.export');
     // batas
 
     // Route Khusus Admin
@@ -78,10 +75,15 @@ Route::middleware('auth')->group(function () {
             Route::resource('/stok', StokController::class)->names('stok')->except('show');
             Route::resource('/barang-masuk', BarangMasukController::class)->names('barang_masuk')->except('show');
         });
-        Route::resource('/laporan', LaporanController::class);
         Route::prefix('sparepart')->group(function () {
             Route::resource('/barang_masuk', SparepartMasukController::class)->names('barang_masuk_sparepart')->except('show');
             Route::resource('/stok', SparepartController::class)->names('stok_sparepart')->except('show');
+        });
+        Route::prefix('/laporan')->group(function () {
+            Route::resource('/pendapatan', LaporanController::class)->names('laporan');
+            Route::get('/pendapatan/export', [LaporanController::class, 'export'])->name('laporan.export');
+            Route::get('/laba', [LaporanPenjualanController::class, 'index'])->name('laporan-penjualan.index');
+            Route::get('/laba/export', [LaporanPenjualanController::class, 'export'])->name('laporan-penjualan.export');
         });
     });
 

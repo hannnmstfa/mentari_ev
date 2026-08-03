@@ -15,7 +15,7 @@ class NotaController extends Controller
     // Generate nota untuk pembelian
     public function generateNotaPembelian($no_pembelian)
     {
-        $pembeli = Pembeli::where('no_pembelian', $no_pembelian)->first();
+        $pembeli = Pembeli::withTrashed()->where('no_pembelian', $no_pembelian)->first();
         if (!$pembeli) {
             abort(404, "Data pembelian tidak ditemukan");
         }

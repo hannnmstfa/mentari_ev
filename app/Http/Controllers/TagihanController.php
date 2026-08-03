@@ -14,50 +14,54 @@ class TagihanController extends Controller
 
     public function index()
     {
-       
+
         return view("tagihan.index");
     }
 
     public function update(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:lunas,belum_lunas',
+            'nominal' => 'required|integer',
+        ], [
+            'nominal.*' => 'Data tidak sesuai',
         ]);
 
-        $tagihan = tagihan::findOrFail($id);
+        $tagihan = tagihan::with('transaksi_jual')->findOrFail($id);
         $transaksiJual = $tagihan->transaksi_jual;
-
-        if ($request->status === 'lunas') {
-            // Hanya buat pemasukan jika status sebelumnya belum lunas
-            if ($tagihan->status !== 'lunas') {
-                Pemasukan::create([
-                    'transaksi_jual_id' => $transaksiJual->id,
-                    'jumlah' => $tagihan->tagihan,
-                    'tanggal' => now(),
-                ]);
-
-                $pembeli = $transaksiJual->pembeli;
-                $pembeli->total_dibayar += $tagihan->tagihan;
-                $pembeli->save();
-            }
-
+        $pembeli = $transaksiJual->pembeli;
+        if ($transaksiJual->status == 'lunas' || $tagihan->status == 'lunas') {
+            $tagihan->status = 'lunas';
+            $tagihan->save();
+            $transaksiJual->status = 'lunas';
+            $transaksiJual->save();
+            $pembeli->total_dibayar = $transaksiJual->total_harga;
+            $pembeli->save();
+            Alert::info('Informasi !!!', 'Tagihan sudah lunas...');
+            return back();
+        }
+        Pemasukan::create([
+            'transaksi_jual_id' => $transaksiJual->id,
+            'jumlah' => $request->nominal,
+        ]);
+        $sisaTagihan = $tagihan->tagihan - $request->nominal;
+        if ($sisaTagihan <= 0) {
             $tagihan->update([
                 'status' => 'lunas',
                 'tagihan' => 0,
             ]);
-
-            $semuaLunas = $transaksiJual->tagihan()
-                ->where('status', '!=', 'lunas')
-                ->doesntExist();
-
-            if ($semuaLunas) {
-                $transaksiJual->update(['status' => 'lunas']);
-            }
+            $transaksiJual->status = 'lunas';
+            $transaksiJual->save();
+            $pembeli->total_dibayar = $transaksiJual->total_harga;
+            $pembeli->save();
         } else {
-            $tagihan->update(['status' => 'belum_lunas']);
+            $tagihan->update([
+                'tagihan' => $sisaTagihan,
+            ]);
+            $pembeli->total_dibayar += $request->nominal;
+            $pembeli->save();
         }
-
-        return response()->json(['message' => 'Status berhasil diupdate!']);
+        Alert::success('Sukses', 'Berhasil menyimpan pembaruan tagihan...');
+        return back();
     }
 
     public function destroy($id)

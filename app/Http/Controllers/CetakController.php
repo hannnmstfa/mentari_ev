@@ -12,7 +12,8 @@ class CetakController extends Controller
     // Cetak untuk pembelian
     public function cetakPembelian($no_pembelian)
     {
-        $pembeli = Pembeli::where('no_pembelian', $no_pembelian)->first();
+        $pembeli = Pembeli::withTrashed()->where('no_pembelian', $no_pembelian)->first();
+        // dd($pembeli);
         if (!$pembeli) {
             return abort(404, "Data pembelian tidak ditemukan");
         }

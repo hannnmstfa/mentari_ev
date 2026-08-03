@@ -13,6 +13,7 @@ class pemasukan_service extends Model
         "customer_service_id",
         "transaksi_service_id",
     ];
+    // public $timestamps = false;
     public function transaksi_service()
     {
         return $this->belongsTo(transaksi_service::class)->withTrashed();

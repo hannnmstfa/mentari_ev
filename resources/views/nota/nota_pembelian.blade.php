@@ -137,7 +137,7 @@
                         <div style="text-align: center;">
                             <p style="text-align: center;">JL KUDUS PURWODADI UNDAAN LOR</p>
                             <p style="text-align: center;">UNDAAN, KUDUS - HP: 081541414188</p>
-                            <p style="text-align: center;">IG:RajaEV Tiktok:Raja Ev FB:Raja Ev</p>
+                            <!-- <p style="text-align: center;">IG:RajaEV Tiktok:Raja Ev FB:Raja Ev</p> -->
                         </div>
                     </div>
                 </td>

@@ -66,4 +66,10 @@ class UserController extends Controller
             return redirect()->route('user.index');
         }
     }
+    public function destroy($id){
+        $user = User::findOrFail($id);
+        $user->delete();
+        Alert::success('Sukses','Berhasil menghapus pengguna');
+        return back();
+    }
 }

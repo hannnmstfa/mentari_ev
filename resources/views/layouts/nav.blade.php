@@ -87,33 +87,34 @@
     aria-label="Sidebar">
     <div class="h-full px-3 pb-4 custom-scroll overflow-y-auto bg-white dark:bg-gray-800">
         <ul class="space-y-2 font-medium">
-            @if (Auth::user()->role == 'superadmin')
-                <li>
-                    <a href="{{route('dashboard')}}"
-                        class="flex items-center p-2  rounded-lg  {{ request()->routeIs('dashboard') ? 'text-gray-900 bg-gray-200' : 'text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700' }} group">
-                        <svg class="w-6 h-6 transition duration-75" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
-                            fill="currentColor" viewBox="0 0 22 21">
-                            <path
-                                d="M16.975 11H10V4.025a1 1 0 0 0-1.066-.998 8.5 8.5 0 1 0 9.039 9.039.999.999 0 0 0-1-1.066h.002Z" />
-                            <path
-                                d="M12.5 0c-.157 0-.311.01-.565.027A1 1 0 0 0 11 1.02V10h8.975a1 1 0 0 0 1-.935c.013-.188.028-.374.028-.565A8.51 8.51 0 0 0 12.5 0Z" />
-                        </svg>
-                        <span class="ms-3">Dashboard</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{route('user.index')}}"
-                        class="flex items-center p-2 rounded-lg text-gray-900 {{ request()->routeIs('user.*') ? ' bg-gray-200' : ' dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700' }} group">
+            <li>
+                <a href="{{route('dashboard')}}"
+                    class="flex items-center p-2  rounded-lg  {{ request()->routeIs(['dashboard', '/']) ? 'text-gray-900 bg-gray-200' : 'text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700' }} group">
+                    <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                        fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 6.025A7.5 7.5 0 1 0 17.975 14H10V6.025Z" />
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13.5 3c-.169 0-.334.014-.5.025V11h7.975c.011-.166.025-.331.025-.5A7.5 7.5 0 0 0 13.5 3Z" />
+                    </svg>
 
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                            class="w-6 h-6 transition duration-75">
-                            <path fill-rule=" evenodd"
-                                d="M18.685 19.097A9.723 9.723 0 0 0 21.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 0 0 3.065 7.097A9.716 9.716 0 0 0 12 21.75a9.716 9.716 0 0 0 6.685-2.653Zm-12.54-1.285A7.486 7.486 0 0 1 12 15a7.486 7.486 0 0 1 5.855 2.812A8.224 8.224 0 0 1 12 20.25a8.224 8.224 0 0 1-5.855-2.438ZM15.75 9a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"
-                                clip-rule="evenodd" />
-                        </svg>
-                        <span class="ms-3">User</span>
-                    </a>
-                </li>
+                    <span class="ms-3">Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{route('user.index')}}"
+                    class="flex {{ Auth::user()->role == 'superadmin' ? '' : 'hidden' }} items-center p-2 rounded-lg text-gray-900 {{ request()->routeIs('user.*') ? ' bg-gray-200' : ' dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700' }} group">
+
+                    <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                        fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0 0a8.949 8.949 0 0 0 4.951-1.488A3.987 3.987 0 0 0 13 16h-2a3.987 3.987 0 0 0-3.951 3.512A8.948 8.948 0 0 0 12 21Zm3-11a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                    </svg>
+
+                    <span class="ms-3">User</span>
+                </a>
+            </li>
+            @if (Auth::user()->role == 'superadmin')
                 <li class="hs-accordion hover:text-gray-900" id="account-accordion">
                     <button type="button"
                         class="hs-accordion-toggle  flex items-center w-full p-2  text-base {{ request()->is('sepeda-listrik/*') ? 'bg-gray-200' : 'hover:bg-gray-200' }} transition duration-75 rounded-lg group"
@@ -209,254 +210,163 @@
                         </ul>
                     </div>
                 </li>
-                <li class="hs-accordion" id="transaksi-accordion">
-                    <button type="button"
-                        class="hs-accordion-toggle  flex items-center w-full p-2  text-base {{ request()->is('transaksi/*') ? 'bg-gray-200' : 'hover:bg-gray-200' }} transition duration-75 rounded-lg group"
-                        aria-expanded="true" aria-controls="transaksi-accordion-sub-1-collapse-1">
-                        <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true"
-                            xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M5 18h14M5 18v3h14v-3M5 18l1-9h12l1 9M16 6v3m-4-3v3m-2-6h8v3h-8V3Zm-1 9h.01v.01H9V12Zm3 0h.01v.01H12V12Zm3 0h.01v.01H15V12Zm-6 3h.01v.01H9V15Zm3 0h.01v.01H12V15Zm3 0h.01v.01H15V15Z" />
-                        </svg>
-                        <span
-                            class="pt-0.5 ms-3 text-base text-left font-medium rtl:text-right whitespace-nowrap text-gray-900">Transaksi
-                        </span>
-
-                        <svg class="hs-accordion-active:block ms-auto hidden size-4 text-gray-600 group-hover:text-gray-500 dark:text-neutral-400"
-                            xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="m18 15-6-6-6 6" />
-                        </svg>
-
-                        <svg class="hs-accordion-active:hidden ms-auto block size-4 text-gray-600 group-hover:text-gray-500 dark:text-neutral-400"
-                            xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="m6 9 6 6 6-6" />
-                        </svg>
-                    </button>
-
-                    <div id="transaksi-accordion-sub-1-collapse-1"
-                        class="hs-accordion-content w-full overflow-hidden transition-[height] duration-300 hidden"
-                        role="region" aria-labelledby="transaksi-accordion">
-                        <ul class="pt-1 ps-9 space-y-1">
-                            <li>
-                                <a class="flex items-center gap-x-3 py-2 px-2.5 text-sm text-gray-700 rounded-lg {{ request()->routeIs('transaksi_jual.*') ? 'bg-gray-200' : 'hover:bg-gray-200' }} focus:outline-none focus:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-300 dark:focus:text-neutral-300"
-                                    href="{{route('transaksi_jual.index')}}">
-                                    Sepeda
-                                </a>
-                            </li>
-                            <li>
-                                <a class="flex items-center gap-x-3 py-2 px-2.5 text-sm text-gray-700 rounded-lg {{ request()->routeIs('transaksi_service.*') ? 'bg-gray-200' : 'hover:bg-gray-200' }} focus:outline-none focus:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-300 dark:focus:text-neutral-300"
-                                    href="{{route('transaksi_service.create')}}">
-                                    Sparepart / Service
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </li>
-                <li class="hs-accordion" id="pemasukan-accordion">
-                    <button type="button"
-                        class="hs-accordion-toggle  flex items-center w-full p-2  text-base {{ request()->is('pemasukan/*') ? 'bg-gray-200' : 'hover:bg-gray-200' }} transition duration-75 rounded-lg group"
-                        aria-expanded="true" aria-controls="pemasukan-accordion-sub-1-collapse-1">
-                        <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true"
-                            xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M3 15v3c0 .5523.44772 1 1 1h9.5M3 15v-4m0 4h9m-9-4V6c0-.55228.44772-1 1-1h16c.5523 0 1 .44772 1 1v5H3Zm5 0v8m4-8v8m5.9001-1.0999L16 16m0 0 1.9001-1.9001M16 16h5" />
-                        </svg>
-                        <span
-                            class="pt-0.5 ms-3 text-base text-left font-medium rtl:text-right whitespace-nowrap text-gray-900">Pemasukan
-                        </span>
-
-                        <svg class="hs-accordion-active:block ms-auto hidden size-4 text-gray-600 group-hover:text-gray-500 dark:text-neutral-400"
-                            xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="m18 15-6-6-6 6" />
-                        </svg>
-
-                        <svg class="hs-accordion-active:hidden ms-auto block size-4 text-gray-600 group-hover:text-gray-500 dark:text-neutral-400"
-                            xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="m6 9 6 6 6-6" />
-                        </svg>
-                    </button>
-
-                    <div id="pemasukan-accordion-sub-1-collapse-1"
-                        class="hs-accordion-content w-full overflow-hidden transition-[height] duration-300 hidden"
-                        role="region" aria-labelledby="pemasukan-accordion">
-                        <ul class="pt-1 ps-9 space-y-1">
-                            <li>
-                                <a class="flex items-center gap-x-3 py-2 px-2.5 text-sm text-gray-700 rounded-lg {{ request()->routeIs('pemasukan.*') ? 'bg-gray-200' : 'hover:bg-gray-200' }} focus:outline-none focus:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-300 dark:focus:text-neutral-300"
-                                    href="{{route('pemasukan.index')}}">
-                                    Sepeda
-                                </a>
-                            </li>
-                            <li>
-                                <a class="flex items-center gap-x-3 py-2 px-2.5 text-sm text-gray-700 rounded-lg {{ request()->routeIs('pemasukan_service.*') ? 'bg-gray-200' : 'hover:bg-gray-200' }} focus:outline-none focus:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-300 dark:focus:text-neutral-300"
-                                    href="{{route('pemasukan_service.index')}}">
-                                    Sparepart / Service
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </li>
-
-                <li>
-                    <a href="{{route('pengeluaran.index')}}"
-                        class="flex items-center p-2  rounded-lg  {{ request()->routeIs('pengeluaran.*') ? 'text-gray-900 bg-gray-200' : 'text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700' }} group">
-                        <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true"
-                            xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M3 15v3c0 .5523.44772 1 1 1h9.5M3 15v-4m0 4h9m-9-4V6c0-.55228.44772-1 1-1h16c.5523 0 1 .44772 1 1v5H3Zm5 0v8m4-8v8m7.0999-1.0999L21 16m0 0-1.9001-1.9001M21 16h-5" />
-                        </svg>
-                        <span class=" ms-3">Pengeluaran </span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{route('tagihan.index')}}"
-                        class="flex items-center p-2 rounded-lg {{ request()->routeIs('tagihan.*') ? 'text-gray-900 bg-gray-200' : 'text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700' }} group">
-                        <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                            fill="none" viewBox="0 0 24 24">
-                            <path stroke="currentColor" stroke-linecap="round" stroke-width="2"
-                                d="M8 7V6a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-1M3 18v-7a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm8-3.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" />
-                        </svg>
-                        <span class=" ms-3">Tagihan </span>
-                    </a>
-                </li>
-                <li class="hs-accordion hover:text-gray-900" id="account-accordion">
-                    <button type="button"
-                        class="hs-accordion-toggle  flex items-center w-full p-2  text-base text-gray-900 transition duration-75 rounded-lg group hover:bg-gray-200 dark:text-white dark:hover:bg-gray-700"
-                        aria-expanded="true" aria-controls="account-accordion-sub-1-collapse-1">
-
-                        <svg class="w-6 h-6 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                            fill="none" viewBox="0 0 24 24">
-                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M10 3v4a1 1 0 0 1-1 1H5m4 8h6m-6-4h6m4-8v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7.914a1 1 0 0 1 .293-.707l3.914-3.914A1 1 0 0 1 9.914 3H18a1 1 0 0 1 1 1Z" />
-                        </svg>
-                        <span
-                            class="ms-3">Laporan</span>
-                        <svg class="hs-accordion-active:block ms-auto hidden size-4 text-gray-600 group-hover:text-gray-500 dark:text-neutral-400"
-                            xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="m18 15-6-6-6 6" />
-                        </svg>
-                        <svg class="hs-accordion-active:hidden ms-auto block size-4 text-gray-600 group-hover:text-gray-500 dark:text-neutral-400"
-                            xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="m6 9 6 6 6-6" />
-                        </svg>
-                    </button>
-
-                    <div id="account-accordion-sub-1-collapse-1"
-                        class="hs-accordion-content w-full overflow-hidden transition-[height] duration-300 hidden"
-                        role="region" aria-labelledby="account-accordion">
-                        <ul class="pt-1 ps-9 space-y-1">
-                            <li>
-                                <a class="flex items-center gap-x-3 py-2 px-2.5 text-sm text-gray-700 rounded-lg hover:bg-gray-200 focus:outline-none focus:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-300 dark:focus:text-neutral-300"
-                                    href="{{route('laporan.index')}}">
-                                    Laporan Keuangan
-                                </a>
-                            </li>
-                            <li>
-                                <a class="flex items-center gap-x-3 py-2 px-2.5 text-sm text-gray-700 rounded-lg hover:bg-gray-200 focus:outline-none focus:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-300 dark:focus:text-neutral-300"
-                                    href="{{route('laporan-penjualan.index')}}">
-                                    Laporan Penjualan
-                                </a>
-                            </li>
-
-                        </ul>
-                    </div>
-                </li>
-
-
-            @else
-                <li>
-                    <a href="{{route('dashboard')}}"
-                        class="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700 group">
-                        <svg class="w-5 h-5 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
-                            aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 22 21">
-                            <path
-                                d="M16.975 11H10V4.025a1 1 0 0 0-1.066-.998 8.5 8.5 0 1 0 9.039 9.039.999.999 0 0 0-1-1.066h.002Z" />
-                            <path
-                                d="M12.5 0c-.157 0-.311.01-.565.027A1 1 0 0 0 11 1.02V10h8.975a1 1 0 0 0 1-.935c.013-.188.028-.374.028-.565A8.51 8.51 0 0 0 12.5 0Z" />
-                        </svg>
-                        <span class="ms-3">Dashboard</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{route('transaksi_jual.index')}}"
-                        class="flex items-center p-2 pl-1 text-gray-900 rounded-lg dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700 group">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                            class="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white">
-                            <path
-                                d="M10.464 8.746c.227-.18.497-.311.786-.394v2.795a2.252 2.252 0 0 1-.786-.393c-.394-.313-.546-.681-.546-1.004 0-.323.152-.691.546-1.004ZM12.75 15.662v-2.824c.347.085.664.228.921.421.427.32.579.686.579.991 0 .305-.152.671-.579.991a2.534 2.534 0 0 1-.921.42Z" />
-                            <path fill-rule="evenodd"
-                                d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM12.75 6a.75.75 0 0 0-1.5 0v.816a3.836 3.836 0 0 0-1.72.756c-.712.566-1.112 1.35-1.112 2.178 0 .829.4 1.612 1.113 2.178.502.4 1.102.647 1.719.756v2.978a2.536 2.536 0 0 1-.921-.421l-.879-.66a.75.75 0 0 0-.9 1.2l.879.66c.533.4 1.169.645 1.821.75V18a.75.75 0 0 0 1.5 0v-.81a4.124 4.124 0 0 0 1.821-.749c.745-.559 1.179-1.344 1.179-2.191 0-.847-.434-1.632-1.179-2.191a4.122 4.122 0 0 0-1.821-.75V8.354c.29.082.559.213.786.393l.415.33a.75.75 0 0 0 .933-1.175l-.415-.33a3.836 3.836 0 0 0-1.719-.755V6Z"
-                                clip-rule="evenodd" />
-                        </svg>
-                        <span class="ms-2">Transaksi
-                            Jual</span></a>
-                </li>
-
-                <li>
-                    <a href="{{route('transaksi_service.create')}}"
-                        class="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700 group">
-                        <i
-                            class="fa-solid fa-toolbox  w-7 h-max   text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
-
-
-                        <span class=" p-0 h-max ">Transaksi Service</span>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="{{route('pengeluaran.index')}}"
-                        class="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700 group">
-                        <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                            fill="none" viewBox="0 0 24 24">
-                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M3 15v3c0 .5523.44772 1 1 1h9.5M3 15v-4m0 4h9m-9-4V6c0-.55228.44772-1 1-1h16c.5523 0 1 .44772 1 1v5H3Zm5 0v8m4-8v8m7.0999-1.0999L21 16m0 0-1.9001-1.9001M21 16h-5" />
-                        </svg>
-                        <span class=" p-0 h-max ">Pengeluaran </span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{route('pemasukan.index')}}"
-                        class="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700 group">
-
-
-                        <i
-                            class="fa-solid fa-chart-mixed-up-circle-dollar w-5 h-5   text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
-
-                        <span class="ms-2 p-0 h-max ">Pemasukan </span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{route('pemasukan_service.index')}}"
-                        class="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700 group">
-
-
-                        <i
-                            class="fa-solid fa-chart-mixed-up-circle-dollar w-5 h-5   text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
-
-                        <span class="ms-2 p-0 h-max ">Pemasukan Service </span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{route('tagihan.index')}}"
-                        class="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
-
-
-                        <i
-                            class="fa-sharp fa-solid fa-bell-exclamation w-7 h-max   text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"></i>
-                        <span class="ms-0 p-0 h-max ">Tagihan </span>
-                    </a>
-                </li>
             @endif
+            <li class="hs-accordion" id="transaksi-accordion">
+                <button type="button"
+                    class="hs-accordion-toggle  flex items-center w-full p-2  text-base {{ request()->is('transaksi/*') ? 'bg-gray-200' : 'hover:bg-gray-200' }} transition duration-75 rounded-lg group"
+                    aria-expanded="true" aria-controls="transaksi-accordion-sub-1-collapse-1">
+                    <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 18h14M5 18v3h14v-3M5 18l1-9h12l1 9M16 6v3m-4-3v3m-2-6h8v3h-8V3Zm-1 9h.01v.01H9V12Zm3 0h.01v.01H12V12Zm3 0h.01v.01H15V12Zm-6 3h.01v.01H9V15Zm3 0h.01v.01H12V15Zm3 0h.01v.01H15V15Z" />
+                    </svg>
+                    <span
+                        class="pt-0.5 ms-3 text-base text-left font-medium rtl:text-right whitespace-nowrap text-gray-900">Transaksi
+                    </span>
 
+                    <svg class="hs-accordion-active:block ms-auto hidden size-4 text-gray-600 group-hover:text-gray-500 dark:text-neutral-400"
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m18 15-6-6-6 6" />
+                    </svg>
 
+                    <svg class="hs-accordion-active:hidden ms-auto block size-4 text-gray-600 group-hover:text-gray-500 dark:text-neutral-400"
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
 
+                <div id="transaksi-accordion-sub-1-collapse-1"
+                    class="hs-accordion-content w-full overflow-hidden transition-[height] duration-300 hidden"
+                    role="region" aria-labelledby="transaksi-accordion">
+                    <ul class="pt-1 ps-9 space-y-1">
+                        <li>
+                            <a class="flex items-center gap-x-3 py-2 px-2.5 text-sm text-gray-700 rounded-lg {{ request()->routeIs('transaksi_jual.*') ? 'bg-gray-200' : 'hover:bg-gray-200' }} focus:outline-none focus:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-300 dark:focus:text-neutral-300"
+                                href="{{route('transaksi_jual.index')}}">
+                                Sepeda
+                            </a>
+                        </li>
+                        <li>
+                            <a class="flex items-center gap-x-3 py-2 px-2.5 text-sm text-gray-700 rounded-lg {{ request()->routeIs('transaksi_service.*') ? 'bg-gray-200' : 'hover:bg-gray-200' }} focus:outline-none focus:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-300 dark:focus:text-neutral-300"
+                                href="{{route('transaksi_service.create')}}">
+                                Sparepart / Service
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+            <li class="hs-accordion" id="pemasukan-accordion">
+                <button type="button"
+                    class="hs-accordion-toggle  flex items-center w-full p-2  text-base {{ request()->is('pemasukan/*') ? 'bg-gray-200' : 'hover:bg-gray-200' }} transition duration-75 rounded-lg group"
+                    aria-expanded="true" aria-controls="pemasukan-accordion-sub-1-collapse-1">
+                    <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 15v3c0 .5523.44772 1 1 1h9.5M3 15v-4m0 4h9m-9-4V6c0-.55228.44772-1 1-1h16c.5523 0 1 .44772 1 1v5H3Zm5 0v8m4-8v8m5.9001-1.0999L16 16m0 0 1.9001-1.9001M16 16h5" />
+                    </svg>
+                    <span
+                        class="pt-0.5 ms-3 text-base text-left font-medium rtl:text-right whitespace-nowrap text-gray-900">Pemasukan
+                    </span>
 
+                    <svg class="hs-accordion-active:block ms-auto hidden size-4 text-gray-600 group-hover:text-gray-500 dark:text-neutral-400"
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m18 15-6-6-6 6" />
+                    </svg>
 
+                    <svg class="hs-accordion-active:hidden ms-auto block size-4 text-gray-600 group-hover:text-gray-500 dark:text-neutral-400"
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
+
+                <div id="pemasukan-accordion-sub-1-collapse-1"
+                    class="hs-accordion-content w-full overflow-hidden transition-[height] duration-300 hidden"
+                    role="region" aria-labelledby="pemasukan-accordion">
+                    <ul class="pt-1 ps-9 space-y-1">
+                        <li>
+                            <a class="flex items-center gap-x-3 py-2 px-2.5 text-sm text-gray-700 rounded-lg {{ request()->routeIs('pemasukan.*') ? 'bg-gray-200' : 'hover:bg-gray-200' }} focus:outline-none focus:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-300 dark:focus:text-neutral-300"
+                                href="{{route('pemasukan.index')}}">
+                                Sepeda
+                            </a>
+                        </li>
+                        <li>
+                            <a class="flex items-center gap-x-3 py-2 px-2.5 text-sm text-gray-700 rounded-lg {{ request()->routeIs('pemasukan_service.*') ? 'bg-gray-200' : 'hover:bg-gray-200' }} focus:outline-none focus:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-300 dark:focus:text-neutral-300"
+                                href="{{route('pemasukan_service.index')}}">
+                                Sparepart / Service
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <li>
+                <a href="{{route('pengeluaran.index')}}"
+                    class="flex items-center p-2  rounded-lg  {{ request()->routeIs('pengeluaran.*') ? 'text-gray-900 bg-gray-200' : 'text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700' }} group">
+                    <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 15v3c0 .5523.44772 1 1 1h9.5M3 15v-4m0 4h9m-9-4V6c0-.55228.44772-1 1-1h16c.5523 0 1 .44772 1 1v5H3Zm5 0v8m4-8v8m7.0999-1.0999L21 16m0 0-1.9001-1.9001M21 16h-5" />
+                    </svg>
+                    <span class=" ms-3">Pengeluaran </span>
+                </a>
+            </li>
+            <li>
+                <a href="{{route('tagihan.index')}}"
+                    class="flex items-center p-2 rounded-lg {{ request()->routeIs('tagihan.*') ? 'text-gray-900 bg-gray-200' : 'text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700' }} group">
+                    <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                        fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-width="2"
+                            d="M8 7V6a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-1M3 18v-7a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm8-3.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" />
+                    </svg>
+                    <span class=" ms-3">Tagihan </span>
+                </a>
+            </li>
+            <li class="hs-accordion hover:text-gray-900 {{ Auth::user()->role == 'superadmin' ? '' : 'hidden' }}" id="account-accordion">
+                <button type="button"
+                    class="hs-accordion-toggle  flex items-center w-full p-2  text-base transition duration-75 rounded-lg group {{ request()->is('laporan/*') ? 'bg-gray-200' : 'hover:bg-gray-200' }}"
+                    aria-expanded="true" aria-controls="account-accordion-sub-1-collapse-1">
+
+                    <svg class="w-6 h-6 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                        fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 3v4a1 1 0 0 1-1 1H5m4 8h6m-6-4h6m4-8v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7.914a1 1 0 0 1 .293-.707l3.914-3.914A1 1 0 0 1 9.914 3H18a1 1 0 0 1 1 1Z" />
+                    </svg>
+                    <span class="ms-3">Laporan</span>
+                    <svg class="hs-accordion-active:block ms-auto hidden size-4 text-gray-600 group-hover:text-gray-500 dark:text-neutral-400"
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m18 15-6-6-6 6" />
+                    </svg>
+                    <svg class="hs-accordion-active:hidden ms-auto block size-4 text-gray-600 group-hover:text-gray-500 dark:text-neutral-400"
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
+
+                <div id="account-accordion-sub-1-collapse-1"
+                    class="hs-accordion-content w-full overflow-hidden transition-[height] duration-300 hidden"
+                    role="region" aria-labelledby="account-accordion">
+                    <ul class="pt-1 ps-9 space-y-1">
+                        <li>
+                            <a class="flex items-center gap-x-3 py-2 px-2.5 text-sm text-gray-700 rounded-lg {{ request()->routeIs('laporan.*') ? 'bg-gray-200' : 'hover:bg-gray-200' }} focus:outline-none focus:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-300 dark:focus:text-neutral-300"
+                                href="{{route('laporan.index')}}">
+                                Pendapatan
+                            </a>
+                        </li>
+                        <li>
+                            <a class="flex items-center gap-x-3 py-2 px-2.5 text-sm text-gray-700 rounded-lg {{ request()->routeIs('laporan-penjualan.*') ? 'bg-gray-200' : 'hover:bg-gray-200' }} focus:outline-none focus:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-300 dark:focus:text-neutral-300"
+                                href="{{route('laporan-penjualan.index')}}">
+                                Laba
+                            </a>
+                        </li>
+
+                    </ul>
+                </div>
+            </li>
         </ul>
     </div>
 </aside>

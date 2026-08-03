@@ -105,12 +105,6 @@ class TransaksiServiceController extends Controller
                 $sparepart->stok_sparepart -= $request->jumlah[$index];
                 $sparepart->save();
             }
-        } else {
-            // If no spareparts are selected, save only customer_service_id into pemasukan_service
-            pemasukan_service::create([
-                'customer_service_id' => $customer_service->id,
-                'transaksi_service_id' => null, // Set transaksi_service_id to null
-            ]);
         }
         pemasukan_service::create([
             'customer_service_id' => $customer_service->id,

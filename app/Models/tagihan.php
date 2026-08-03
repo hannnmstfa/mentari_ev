@@ -14,6 +14,7 @@ class tagihan extends Model
         "status",
         "tagihan"
     ];
+    // public $timestamps = false;
     public function transaksi_jual()
     {
         return $this->belongsTo(transaksi_jual::class)->withTrashed();

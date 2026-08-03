@@ -14,7 +14,8 @@ class SparepartService extends Model
         'diskon',
         'subtotal',
     ];
+    // public $timestamps = false;
     public function sparepart(){
-        return $this->belongsTo(Sparepart::class);
+        return $this->belongsTo(sparepart::class);
     }
 }

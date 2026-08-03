@@ -100,7 +100,7 @@
         <a href="{{ route('pemasukan_service.export', [
     'start_date' => $start_date,
     'end_date' => $end_date,
-]) }}" class="text-gray-100 bg-green-600 rounded-md mb-5 font-semibold text-xs flex w-max justify-center gap-2 px-3  py-2.5">
+]) }}" class="text-gray-100 bg-green-600 hover:opacity-80 rounded-md mb-5 font-semibold text-xs flex w-max justify-center gap-2 px-3  py-2.5">
             <svg class="w-4 h-4 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                 fill="none" viewBox="0 0 24 24">
                 <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -146,9 +146,6 @@
             </thead>
             <tbody id="tbody" class="text-center">
                 @foreach ($pemasukan as $data)
-                    @php
-                        $spareparts = $data->transaksi_service->sparepart_service;
-                    @endphp
                     <tr class="odd:bg-white even:bg-green-100 border text-center dark:bg-gray-800 dark:border-gray-700">
 
                         <td>{{ $loop->iteration }}</td>
@@ -166,38 +163,47 @@
                         </td>
 
                         <td>
-                            @foreach ($spareparts as $sparepart)
+                            @forelse ($data->transaksi_service->sparepart_service ?? [] as $sparepart)
                                 <p class="text-nowrap">
                                     {{ $sparepart->sparepart->nama_sparepart }}
                                     (x{{ $sparepart->jumlah }})
                                 </p>
-                            @endforeach
+                            @empty
+                                -
+                            @endforelse
                         </td>
 
                         <td>
-                            @foreach ($spareparts as $sparepart)
+                            @forelse ($data->transaksi_service->sparepart_service ?? [] as $sparepart)
                                 <p class="text-nowrap">Rp {{ number_format($sparepart->harga_jual_sparepart, 0, ',', '.') }}</p>
-                            @endforeach
+                            @empty
+                                -
+                            @endforelse
                         </td>
 
                         <td>
-                            @foreach ($spareparts as $sparepart)
+                            @forelse ($data->transaksi_service->sparepart_service ?? [] as $sparepart)
                                 <p class="text-nowrap">Rp {{ number_format($sparepart->diskon, 0, ',', '.') }}</p>
-                            @endforeach
+                            @empty
+                                -
+                            @endforelse
                         </td>
                         <td>
-                            Rp
-                            {{ number_format($data->transaksi_service->sparepart_service->sum('subtotal'), 0, ',', '.') }}
+                            @if ($data->transaksi_service->sparepart_service->count() > 0)
+                                Rp
+                                {{ number_format($data->transaksi_service->sparepart_service->sum('subtotal'), 0, ',', '.') }}
+                            @else
+                                -
+                            @endif
                         </td>
 
                         <td>
-                            Rp {{ number_format($data->transaksi_service->biaya_service, 0, ',', '.') }}
+                            Rp {{ number_format($data->transaksi_service?->biaya_service, 0, ',', '.') }}
                         </td>
 
                         <td>
-                            Rp {{ number_format($data->customer_service->total_dibayar, 0, ',', '.') }}
+                            Rp {{ number_format($data->customer_service?->total_dibayar, 0, ',', '.') }}
                         </td>
-
                         <td>
                             <div class="flex justify-center gap-2">
                                 <a href="{{ route('nota.cetak.service', $data->customer_service->no_service) }}"

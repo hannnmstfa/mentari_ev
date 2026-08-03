@@ -15,6 +15,7 @@ class transaksi_jual extends Model
         "metode_pembayaran",
         "status",
     ];
+    // public $timestamps = false;
     public function transaksi_jual_items()
     {
         return $this->hasMany(TransaksiJualItem::class);
@@ -31,5 +32,11 @@ class transaksi_jual extends Model
     public function pemasukan()
     {
         return $this->belongsTo(Pemasukan::class);
+    }
+    public function getLabaAttribute()
+    {
+        return $this->transaksi_jual_items->sum(function ($item) {
+            return $item->subtotal - ($item->product->harga_beli * $item->jumlah);
+        });
     }
 }

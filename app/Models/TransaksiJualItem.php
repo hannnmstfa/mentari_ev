@@ -14,6 +14,7 @@ class TransaksiJualItem extends Model
         'diskon',
         'subtotal',
     ];
+    // public $timestamps = false;
     public function product(){
         return $this->belongsTo(product::class);
     }

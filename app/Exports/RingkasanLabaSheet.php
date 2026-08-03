@@ -7,11 +7,14 @@ use App\Models\pengeluaran;
 use App\Models\transaksi_jual;
 use App\Models\transaksi_service;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Events\AfterSheet;
 
-class RingkasanLabaSheet implements FromCollection, WithHeadings, WithTitle, WithMapping
+class RingkasanLabaSheet implements FromCollection, WithHeadings, WithTitle, WithMapping, WithEvents, ShouldAutoSize
 {
     protected $startDate;
     protected $endDate;
@@ -26,62 +29,67 @@ class RingkasanLabaSheet implements FromCollection, WithHeadings, WithTitle, Wit
     {
         return 'Ringkasan Laba';
     }
+     public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class => function (AfterSheet $event) {
+
+                $lastRow = $event->sheet->getHighestRow();
+
+                $event->sheet->getStyle('A1:B1')->applyFromArray([
+                    'font' => [
+                        'bold' => true,
+                        'size' => 12,
+                    ]
+                ]);
+
+                $event->sheet->getStyle("A:B")
+                    ->applyFromArray([
+                        'alignment' => [
+                            'vertical' => 'center',
+                            'horizontal' => 'center',
+                        ],
+                    ]);
+
+                // Auto height
+                foreach ($event->sheet->getRowDimensions() as $row) {
+                    $row->setRowHeight(-1);
+                }
+            },
+        ];
+    }
 
     public function collection()
     {
-        // Hitung Total Laba Sepeda
-        $totalLabaSepeda = transaksi_jual::with('product')
+        $transaksi_jual = transaksi_jual::with(['transaksi_jual_items.product', 'pembeli'])
+            ->whereBetween('created_at', [$this->startDate, $this->endDate])
             ->where('status', 'lunas')
-            ->whereDate('updated_at', '>=', $this->startDate)
-            ->whereDate('updated_at', '<=', $this->endDate)
-            ->get()
-            ->sum(function ($item) {
-                return $item->subtotal - ($item->product->harga_beli * $item->jumlah);
-            });
-
-        // Hitung Total Laba Service
-        $transaksiService = transaksi_service::with('sparepart')
-            ->whereDate('created_at', '>=', $this->startDate)
-            ->whereDate('created_at', '<=', $this->endDate)
+            ->get();
+        $trx_service = transaksi_service::with(['sparepart_service.sparepart', 'customer_service'])
+            ->whereBetween('created_at', [$this->startDate, $this->endDate])
+            ->get();
+        $pengeluarans = pengeluaran::whereBetween('created_at', [$this->startDate, $this->endDate])
             ->get();
 
-        $totalServiceSparepart = $transaksiService->sum(function ($item) {
-            $hargaBeli = $item->sparepart->harga_beli_sparepart ?? 0;
-            return ($item->subtotal + $item->biaya_service) - ($hargaBeli * $item->jumlah);
-        });
-
-        $serviceOnly = pemasukan_service::whereNull('transaksi_service_id')
-            ->whereDate('created_at', '>=', $this->startDate)
-            ->whereDate('created_at', '<=', $this->endDate)
-            ->get()
-            ->sum('customer_service.total_dibayar');
-
-        $totalLabaService = $totalServiceSparepart + $serviceOnly;
-
-        // Hitung Total Pengeluaran
-        $totalPengeluaran = pengeluaran::whereDate('created_at', '>=', $this->startDate)
-            ->whereDate('created_at', '<=', $this->endDate)
-            ->sum('total');
-
         // Hitung Laba Bersih
-        $labaBersih = ($totalLabaSepeda + $totalLabaService) - $totalPengeluaran;
+        $labaBersih = ($transaksi_jual->sum('laba') + $trx_service->sum('laba')) - $pengeluarans->sum('total');
 
         return collect([
             [
                 'description' => 'Total Laba Sepeda',
-                'amount' => $totalLabaSepeda
+                'amount' => $transaksi_jual->sum('laba')
             ],
             [
                 'description' => 'Total Laba Service',
-                'amount' => $totalLabaService
+                'amount' => $trx_service->sum('laba')
             ],
             [
                 'description' => 'Total Laba',
-                'amount' => $totalLabaSepeda + $totalLabaService
+                'amount' => $transaksi_jual->sum('laba') + $trx_service->sum('laba')
             ],
             [
                 'description' => 'Total Pengeluaran',
-                'amount' => $totalPengeluaran
+                'amount' => $pengeluarans->sum('total')
             ],
             [
                 'description' => 'Laba Bersih',

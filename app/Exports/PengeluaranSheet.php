@@ -4,11 +4,14 @@ namespace App\Exports;
 
 use App\Models\pengeluaran;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithTitle;
+use Maatwebsite\Excel\Events\AfterSheet;
 
-class PengeluaranSheet implements FromCollection, WithHeadings, WithMapping, WithTitle
+class PengeluaranSheet implements FromCollection, WithHeadings, WithTitle, WithMapping, WithEvents, ShouldAutoSize
 {
     protected $startDate;
     protected $endDate;
@@ -22,6 +25,51 @@ class PengeluaranSheet implements FromCollection, WithHeadings, WithMapping, Wit
     public function title(): string
     {
         return 'Laporan Pengeluaran';
+    }
+    public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class => function (AfterSheet $event) {
+
+                $sheet = $event->sheet;
+
+                $event->sheet->getStyle('A1:E1')->applyFromArray([
+                    'font' => [
+                        'bold' => true,
+                        'size' => 12,
+                    ]
+                ]);
+
+                $event->sheet->getStyle("A:E")
+                    ->applyFromArray([
+                        'alignment' => [
+                            'vertical' => 'center',
+                            'horizontal' => 'center',
+                        ],
+                    ]);
+                // Cari baris terakhir
+                $highestRow = $sheet->getHighestRow();
+
+                // Tambahkan total laba
+                $totalRow = $highestRow;
+
+                $sheet->getStyle("D{$totalRow}:E{$totalRow}")
+                    ->applyFromArray([
+                        'font' => [
+                            'bold' => true,
+                        ],
+                        'alignment' => [
+                            'vertical' => 'center',
+                            'horizontal' => 'center',
+                        ],
+                    ]);
+
+                // Auto height
+                foreach ($event->sheet->getRowDimensions() as $row) {
+                    $row->setRowHeight(-1);
+                }
+            },
+        ];
     }
 
     public function collection()
