@@ -27,20 +27,20 @@
                     <table id="myTable" class="hidden w-full text-sm text-left  rtl:text-right text-gray-500 dark:text-gray-400 m t-4">
                         <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                             <tr>
-                                <th scope="col" class="px-6 py-3">No</th>
-                                <th scope="col" class="px-6 py-3">Nama</th>
-                                <th scope="col" class="px-6 py-3">Stok</th>
-                                <th scope="col" class="px-6 py-3">Harga Jual</th>
-                                <th scope="col" class="px-6 py-3">Aksi</th>
+                                <th scope="col" class="px-6 py-3 bg-yellow-100">No</th>
+                                <th scope="col" class="px-6 py-3 bg-yellow-100">Nama</th>
+                                <th scope="col" class="px-6 py-3 bg-yellow-100">Stok</th>
+                                <th scope="col" class="px-6 py-3 bg-yellow-100">Harga Jual</th>
+                                <th scope="col" class="px-6 py-3 bg-yellow-100">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="transaksi-tbody">
                             @foreach ($sparepart as $sparepart)
-                            <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                            <tr class="odd:bg-white even:bg-green-100 border-b dark:bg-gray-800 dark:border-gray-700">
                                 <td class="px-6 py-4">{{ $sparepart->kode_sparepart }}</td>
                                 <td class="px-6 py-4">{{ $sparepart->nama_sparepart }}</td>
                                 <td class="px-6 py-4">{{ $sparepart->stok_sparepart }}</td>
-                                <td class="px-6 py-4">{{ $sparepart->harga_jual_sparepart }}</td>
+                                <td class="px-6 py-4">Rp{{ number_format($sparepart->harga_jual_sparepart, 0, ',', '.') }}</td>
                                 <td class="px-6 py-4">
                                     <button type="button" data-modal-toggle="crud-modal"
                                         class="px-4 py-2 bg-yellow-400 rounded-md hover:bg-yellow-400 text-white"
