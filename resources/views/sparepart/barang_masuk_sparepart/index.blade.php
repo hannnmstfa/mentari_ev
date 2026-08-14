@@ -51,10 +51,10 @@
                         <td class="px-6 py-4">{{ $item->sparepart->kode_sparepart }}</td>
                         <td class="px-6 py-4">{{ $item->sparepart->nama_sparepart }}</td>
                         <td class="px-6 py-4 text-center">
-                            @if($item->gambar_sparepart == null)
+                            @if($item->sparepart->gambar_sparepart == null)
                                 <p class="m-0">-</p>
                             @else
-                                <img src="{{ asset('/storage/img/' . $item->gambar_sparepart) }}" class="h-16" alt="sparepart">
+                                <img src="{{ asset('/storage/img/' . $item->sparepart->gambar_sparepart) }}" class="h-16" alt="sparepart">
                             @endif
                         </td>
                         <td class="px-6 py-4 text-center">{{ $item->jumlah }}</td>

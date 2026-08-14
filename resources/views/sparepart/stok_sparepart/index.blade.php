@@ -2,12 +2,12 @@
     <h1 class=" text-yellow-400 font-black text-3xl mb-3 ">Stok Sparepart</h1>
     <div class="mb-4">
         <span class="text-lg font-semibold text-gray-700 dark:text-gray-300">
-            Total Stok: {{ $totalStok }}
+            Total Stok: {{ $sparepart->sum('stok_sparepart') ?? 0 }}
         </span>
     </div>
     <div class="mb-4">
         <span class="text-lg font-semibold text-gray-700 dark:text-gray-300">
-            Total Harga Beli : Rp {{ number_format($totalNilai, 0, ',', '.') }}
+            Total Harga Beli : Rp {{ number_format($sparepart->sum('total_harga_beli') ?? 0, 0, ',', '.') }}
         </span>
     </div>
     <div class="relative sm:rounded-lg">
@@ -28,9 +28,9 @@
                 </tr>
             </thead>
             <tbody id="tbody" class="text-center">
-                @foreach ($sparepart as $index => $item)
+                @foreach ($sparepart as $item)
                     <tr class="odd:bg-white even:bg-green-100 border-b text-center dark:bg-gray-800 dark:border-gray-700">
-                        <td class="px-6 py-4">{{ $sparepart->firstItem() + $index }}</td>
+                        <td class="px-6 py-4">{{ $loop->iteration }}</td>
                         <td class="px-6 py-4">{{ $item->kode_sparepart }}</td>
                         <td class="px-6 py-4">{{ $item->nama_sparepart }}</td>
                         <td class="px-6 py-4 text-center">

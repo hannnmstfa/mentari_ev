@@ -12,7 +12,6 @@ class SparepartMasukController extends Controller
     public function index(Request $request)
     {
         $barangMasukPart = barang_masuk_sparepart::orderByDesc('created_at')->get();
-
         // Kirim data ke view
         return view("sparepart.barang_masuk_sparepart.index", compact("barangMasukPart"));
     }

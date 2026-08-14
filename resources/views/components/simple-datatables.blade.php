@@ -40,6 +40,7 @@
             searchable: @js($searchable),
             sortable: @js($sortable),
             numeric: @js($numeric),
+            searchAnd: true,
             labels: {
                 placeholder: "Cari data...",
                 searchTitle: "Cari data di tabel",

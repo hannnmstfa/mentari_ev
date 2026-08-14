@@ -11,31 +11,20 @@ class SparepartController extends Controller
 {
     public function index(Request $request)
     {
-        // Ambil query pencarian dari request
-        $search = $request->input('search');
-
-        // Query data dengan filter pencarian
-        $query = sparepart::query();
-        if ($search) {
-            $query->where('kode_sparepart', 'like', '%' . $search . '%')
-                ->orWhere('nama_sparepart', 'like', '%' . $search . '%');
-        }
-
-    // Hitung total stok berdasarkan query yang sudah difilter
-        $totalStok = $query->sum('stok_sparepart');
-            // Hitung total nilai stok (stok x harga_beli)
-       $totalNilai = $query->sum(DB::raw('stok_sparepart * harga_beli_sparepart'));
-        // Kirim data ke view
-        // Paginate hasil query (5 item per halaman)
-        $sparepart = $query->paginate(15)->appends(['search' => $search]);
-        return view("sparepart.stok_sparepart.index", compact("sparepart", "search","totalStok","totalNilai"));
+        $sparepart = sparepart::orderBy('kode_sparepart', 'asc')
+            ->get()
+            ->map(function ($item) {
+                $item->total_harga_beli = $item->stok_sparepart * $item->harga_beli_sparepart;
+                return $item;
+            });
+        return view("sparepart.stok_sparepart.index", compact("sparepart"));
     }
     public function edit($id)
     {
 
         $sparepart = sparepart::find($id);
 
-        return view('sparepart.stok_sparepart.edit', compact('sparepart',));
+        return view('sparepart.stok_sparepart.edit', compact('sparepart', ));
     }
 
     public function update(Request $request, $id)
@@ -76,7 +65,7 @@ class SparepartController extends Controller
             return redirect()->route('stok_sparepart.index');
         }
     }
-        public function destroy($id)
+    public function destroy($id)
     {
         $sparepart = sparepart::findOrFail($id);
         $gambar_sparepart = public_path('/storage/img/' . $sparepart->gambar_sparepart);
